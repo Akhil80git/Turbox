@@ -333,152 +333,382 @@ main {
 .action-btn:hover { background: var(--accent-hover); }
 .action-btn:active { transform: scale(0.98); }
 
-/* Popup Backdrop */
-.modal-backdrop {
+/* Full-Page Play Store–Style Detail View */
+.detail-view {
   position: fixed;
   inset: 0;
   z-index: 60;
   display: none;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-  background: rgba(15, 23, 42, 0.56);
-  backdrop-filter: blur(4px);
-}
-
-.modal-backdrop.open {
-  display: flex;
-}
-
-/* Compact App Install Sheet */
-.app-modal {
-  width: 100%;
-  max-width: 310px;
   background: #ffffff;
-  border-radius: 18px;
-  border: 1px solid var(--border);
-  padding: 22px 16px 16px;
-  text-align: center;
-  position: relative;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.24);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
-.app-modal .icon-box {
-  width: 64px;
-  height: 64px;
-  border-radius: 16px;
-  margin: 0 auto 12px;
-}
-
-.app-modal-title {
-  font-size: 16px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  color: var(--text);
-  margin-bottom: 16px;
-}
-
-.close-btn {
-  width: 26px;
-  height: 26px;
-  border: none;
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--text);
-  font-size: 16px;
-  cursor: pointer;
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-}
-
-.close-btn:hover { background: #e8eaed; }
-
-.app-modal .close-btn {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-}
-
-/* Compact Video Popup Modal */
-.video-modal {
-  width: 100%;
-  max-width: 360px;
-  background: #ffffff;
-  border-radius: 14px;
-  overflow: hidden;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.36);
-}
-
-.video-modal-head {
-  height: 40px;
-  padding: 0 12px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-bottom: 1px solid var(--border);
-  gap: 8px;
-}
-
-.video-modal-head strong {
-  font-size: 12.5px;
-  font-weight: 700;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.video-modal-body {
-  background: #0a0d12;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.video-modal-body video {
-  width: 100%;
-  max-height: 55vh;
+.detail-view.open {
   display: block;
 }
 
-.video-modal-foot {
-  padding: 10px 12px;
-  display: flex;
-  justify-content: flex-end;
+.detail-inner {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 14px 16px 40px;
 }
 
-.video-modal-foot .action-btn {
-  width: auto;
-  height: 32px;
-  padding: 0 16px;
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 4px 8px 4px 0;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-bottom: 12px;
+  transition: color 140ms var(--ease);
+}
+
+.back-btn:hover { color: var(--text); }
+
+.detail-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.detail-head .icon-box {
+  width: 66px;
+  height: 66px;
+  border-radius: 16px;
+  margin-bottom: 0;
+  flex-shrink: 0;
+}
+
+.detail-meta {
+  min-width: 0;
+  flex: 1;
+}
+
+.detail-title {
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  color: var(--text);
+  margin-bottom: 4px;
+  text-wrap: balance;
+}
+
+.detail-sub {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  line-height: 1.35;
+}
+
+.detail-cta {
+  width: 100%;
+  height: 44px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 24px;
+}
+
+.detail-section-title {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--text);
+  margin-bottom: 12px;
+}
+
+/* Horizontal Scrollable Screenshots Carousel */
+.shots-strip {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  padding: 2px 2px 10px;
+  margin: 0 -2px 20px;
+  scrollbar-width: thin;
+  scrollbar-color: #d1d5db transparent;
+}
+
+.shots-strip::-webkit-scrollbar { height: 5px; }
+.shots-strip::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 999px; }
+
+.shot-card {
+  flex: 0 0 162px;
+  aspect-ratio: 9 / 16;
+  scroll-snap-align: start;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+  padding: 0;
+  cursor: zoom-in;
+  position: relative;
+  display: block;
+  text-align: left;
+  transition: transform 150ms var(--ease);
+}
+
+.shot-card:hover { transform: translateY(-2px); }
+.shot-card:active { transform: scale(0.98); }
+
+.shot-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Built-in Mini UI Screen Preview Cards (for slides 2 & 3) */
+.shot-card.mini-card {
+  cursor: default;
+  padding: 12px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.mini-card:hover { transform: none; }
+.mini-dark { background: #0d1016; color: #f3f4f6; border-color: #1f2430; }
+.mini-light { background: #f8fafc; color: #0f172a; }
+.mini-blue { background: #eff6ff; color: #0f172a; border-color: #dbeafe; }
+
+.mini-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10px;
+  font-weight: 700;
+  opacity: 0.9;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+}
+
+.mini-kicker {
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.mini-title {
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.mini-sub {
+  font-size: 10px;
+  line-height: 1.4;
+  opacity: 0.72;
+}
+
+.mini-block {
+  border-radius: 9px;
+  padding: 9px;
+  background: rgba(148, 163, 184, 0.14);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.mini-light .mini-block,
+.mini-blue .mini-block {
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.mini-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.mini-bar {
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.28);
+  overflow: hidden;
+}
+
+.mini-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent);
+}
+
+.mini-btn {
+  margin-top: auto;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+
+.mini-qr-box {
+  width: 82px;
+  height: 82px;
+  margin: 8px auto;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 2px solid var(--accent);
+  display: grid;
+  place-items: center;
+  color: #0f172a;
+}
+
+.mini-call-avatar {
+  width: 60px;
+  height: 60px;
+  border-radius: 999px;
+  margin: 18px auto 6px;
+  background: linear-gradient(135deg, #01875f, #0ea5e9);
+  display: grid;
+  place-items: center;
+  color: #ffffff;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.mini-call-actions {
+  margin-top: auto;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.mini-call-dot {
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+}
+
+.mini-call-dot.end { background: #dc2626; }
+
+/* Video Container Inside Detail View */
+.detail-video-wrap {
+  margin-bottom: 24px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #0a0d12;
+  border: 1px solid var(--border);
+}
+
+.detail-video-wrap video {
+  width: 100%;
+  max-height: 60vh;
+  display: block;
+}
+
+/* Screenshot Lightbox Viewer */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(9, 11, 16, 0.88);
+  backdrop-filter: blur(6px);
+}
+
+.lightbox.open { display: flex; }
+
+.lightbox img {
+  max-width: 100%;
+  max-height: 88vh;
+  border-radius: 14px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+  display: block;
+}
+
+.lightbox-close {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  border: none;
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  font-size: 22px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.lightbox-close:hover { background: rgba(255, 255, 255, 0.28); }
+
+.lightbox-nav {
+  position: fixed;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  border: none;
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  z-index: 2;
+}
+
+.lightbox-nav:hover { background: rgba(255, 255, 255, 0.28); }
+.lightbox-prev { left: 12px; }
+.lightbox-next { right: 12px; }
+
+.lightbox-count {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
   font-size: 12px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.9);
+  background: rgba(0, 0, 0, 0.45);
+  padding: 4px 10px;
+  border-radius: 999px;
 }
 
 /* Suggested Other Apps Strip */
 .suggest-wrap {
-  margin-top: 16px;
-  padding-top: 14px;
+  padding-top: 18px;
   border-top: 1px solid var(--border);
   text-align: left;
-}
-
-.video-modal .suggest-wrap {
-  margin-top: 0;
-  padding: 10px 12px 12px;
-  border-top: 1px solid var(--border);
-}
-
-.suggest-label {
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--muted);
-  margin-bottom: 8px;
 }
 
 .suggest-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 6px;
+  gap: 8px;
 }
 
 .suggest-item {
@@ -486,9 +716,9 @@ main {
   flex-direction: column;
   align-items: center;
   text-align: center;
-  padding: 6px 2px;
+  padding: 8px 4px;
   border: none;
-  border-radius: 10px;
+  border-radius: 12px;
   background: transparent;
   cursor: pointer;
   color: inherit;
@@ -496,25 +726,31 @@ main {
   transition: background-color 130ms var(--ease);
 }
 
-.suggest-item:hover {
-  background: var(--surface);
-}
+.suggest-item:hover { background: var(--surface); }
 
 .suggest-item .icon-box {
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-  margin: 0 auto 4px;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
+  width: 54px;
+  height: 54px;
+  border-radius: 14px;
+  margin: 0 auto 6px;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
 }
 
 .suggest-item .app-name {
-  font-size: 10px;
+  font-size: 11.5px;
   font-weight: 600;
   width: 100%;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+@media (min-width: 640px) {
+  .detail-inner { padding: 24px 24px 56px; }
+  .detail-head .icon-box { width: 72px; height: 72px; }
+  .detail-title { font-size: 24px; }
+  .shot-card { flex: 0 0 192px; }
+  .suggest-item .icon-box { width: 60px; height: 60px; }
 }
 
 /* Minimal Footer */
@@ -628,43 +864,52 @@ main {
   <div class="container">TurboHub</div>
 </footer>
 
-<!-- Clean App Download Modal -->
-<div class="modal-backdrop" id="appModal" role="dialog" aria-modal="true" aria-labelledby="appModalTitle">
-  <div class="app-modal">
-    <button type="button" class="close-btn" id="closeAppBtn" aria-label="Close">×</button>
-    <div class="icon-box" id="appModalIconWrap">
-      <img id="appModalImg" src="" alt="" referrerpolicy="no-referrer">
-      <span class="icon-fallback" id="appModalFallback"></span>
-    </div>
-    <h2 class="app-modal-title" id="appModalTitle"></h2>
-    <a id="appModalAction" href="#" class="action-btn" download target="_blank" rel="noopener noreferrer">Download</a>
-    <div class="suggest-wrap">
-      <div class="suggest-label">More apps</div>
-      <div class="suggest-grid" id="appSuggestGrid"></div>
-    </div>
-  </div>
-</div>
+<!-- Full-Page Play Store–Style Detail View -->
+<section class="detail-view" id="detailView" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+  <div class="detail-inner">
+    <button type="button" class="back-btn" id="detailBackBtn">← TurboHub</button>
 
-<!-- Compact Video Popup Modal -->
-<div class="modal-backdrop" id="videoModal" role="dialog" aria-modal="true" aria-label="Demo Video">
-  <div class="video-modal">
-    <div class="video-modal-head">
-      <strong>Demo Video</strong>
-      <button type="button" class="close-btn" id="closeVideoBtn" aria-label="Close">×</button>
+    <div class="detail-head">
+      <div class="icon-box" id="detailIconWrap">
+        <img id="detailImg" src="" alt="" referrerpolicy="no-referrer">
+        <span class="icon-fallback" id="detailFallback"></span>
+      </div>
+      <div class="detail-meta">
+        <h2 class="detail-title" id="detailTitle"></h2>
+        <p class="detail-sub" id="detailSub"></p>
+      </div>
     </div>
-    <div class="video-modal-body">
-      <video id="modalVideo" controls playsinline preload="metadata" poster="/assets/images/poster_turbohub_video_1798184549175.jpg">
-        <source src="/api/video/demo" type="video/mp4">
-      </video>
+
+    <a id="detailAction" href="#" class="action-btn detail-cta" download target="_blank" rel="noopener noreferrer">Download</a>
+
+    <div id="detailShotsSection">
+      <h3 class="detail-section-title">Screenshots</h3>
+      <div class="shots-strip" id="detailShotsStrip"></div>
     </div>
-    <div class="video-modal-foot">
-      <a href="https://github.com/Akhil80git/TurboHub/releases/download/788/Video.by._.the.explorer.__.DhTL-DIR5ue.mp4" class="action-btn" download target="_blank" rel="noopener noreferrer">Download</a>
+
+    <div id="detailVideoSection" style="display:none;">
+      <h3 class="detail-section-title">Preview</h3>
+      <div class="detail-video-wrap">
+        <video id="detailVideo" controls playsinline preload="metadata" poster="/assets/images/poster_turbohub_video_1798184549175.jpg">
+          <source src="/api/video/demo" type="video/mp4">
+        </video>
+      </div>
     </div>
+
     <div class="suggest-wrap">
-      <div class="suggest-label">More apps</div>
-      <div class="suggest-grid" id="videoSuggestGrid"></div>
+      <h3 class="detail-section-title">More apps</h3>
+      <div class="suggest-grid" id="detailSuggestGrid"></div>
     </div>
   </div>
+</section>
+
+<!-- Screenshot Zoom Lightbox -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Screenshot preview">
+  <button type="button" class="lightbox-close" id="lightboxClose" aria-label="Close">×</button>
+  <button type="button" class="lightbox-nav lightbox-prev" id="lightboxPrev" aria-label="Previous">‹</button>
+  <img id="lightboxImg" src="" alt="Screenshot preview">
+  <button type="button" class="lightbox-nav lightbox-next" id="lightboxNext" aria-label="Next">›</button>
+  <div class="lightbox-count" id="lightboxCount"></div>
 </div>
 
 <script>
@@ -672,49 +917,91 @@ const ITEMS = [
   {
     id: "dca-portal",
     name: "DCA Portal",
+    subtitle: "Study Notes & MCQ Practice · Education",
     filterKey: "APK",
     icon: "/assets/images/real_dca.png",
     iconClass: "icon-dca-real",
     fallback: "DC",
     color: "#1d4ed8",
-    actionLabel: "Download",
-    url: "https://github.com/Akhil80git/TurboHub/releases/download/56/DOC-20261014-WA0004.apk"
+    actionLabel: "Download DCA Portal",
+    url: "https://github.com/Akhil80git/TurboHub/releases/download/56/DOC-20261014-WA0004.apk",
+    shots: [
+      { type: "img", src: "/assets/images/shots/dca_1.jpg", alt: "DCA Master Study Portal welcome screen" },
+      { type: "img", src: "/assets/images/shots/dca_inside_1.jpg", alt: "DCA Portal Semester 1 papers" },
+      { type: "img", src: "/assets/images/shots/dca_4.jpg", alt: "DCA Portal Semester 2 papers" },
+      { type: "img", src: "/assets/images/shots/dca_inside_2.jpg", alt: "DCA Portal Unit 1 study notes" },
+      { type: "img", src: "/assets/images/shots/dca_5.jpg", alt: "DCA Portal previous year papers" },
+      { type: "img", src: "/assets/images/shots/dca_6.jpg", alt: "DCA Portal question bank mode" },
+      { type: "img", src: "/assets/images/shots/dca_7.jpg", alt: "DCA Portal exam pattern & marks" },
+      { type: "img", src: "/assets/images/shots/dca_8.jpg", alt: "DCA Portal dark mode" },
+      { type: "img", src: "/assets/images/shots/dca_9.jpg", alt: "DCA Portal global question search" }
+    ]
   },
   {
     id: "pikashow",
     name: "Pikashow",
+    subtitle: "Movies, Series & Live TV · Streaming",
     filterKey: "APK",
     icon: "/assets/images/real_pikashow_fire.png",
     iconClass: "icon-pikashow-real",
     fallback: "PK",
     color: "#3d3e42",
-    actionLabel: "Download",
-    url: "https://github.com/Akhil80git/TurboHub/releases/download/1/pikashow_latest_v94.1.apk"
+    actionLabel: "Download Pikashow",
+    url: "https://github.com/Akhil80git/TurboHub/releases/download/1/pikashow_latest_v94.1.apk",
+    shots: [
+      { type: "img", src: "/assets/images/shots/pika_54.png", alt: "Pikashow APK splash screen" },
+      { type: "img", src: "/assets/images/shots/pika_lg.jpg", alt: "Pikashow APK dubbed movies banner" }
+    ]
   },
   {
     id: "blinkqr",
     name: "BlinkQR",
+    subtitle: "Instant QR Scanner & Maker · Utility",
     filterKey: "APK",
     icon: "/assets/images/real_blinkqr_512.png",
     iconClass: "icon-blinkqr-real",
     fallback: "BQ",
     color: "#0a0a12",
-    actionLabel: "Download",
-    url: "https://github.com/Akhil80git/hellox/releases/latest/download/BlinkQR.apk"
+    actionLabel: "Download BlinkQR",
+    url: "https://github.com/Akhil80git/hellox/releases/latest/download/BlinkQR.apk",
+    shots: [
+      { type: "img", src: "/assets/images/shots/bqr_qr.jpg", alt: "BlinkQR APK chats screen" },
+      { type: "img", src: "/assets/images/shots/bqr_6_online.jpg", alt: "BlinkQR APK online users" },
+      { type: "img", src: "/assets/images/shots/bqr_calls.jpg", alt: "BlinkQR APK HD calls" },
+      { type: "img", src: "/assets/images/shots/bqr_5_requests.jpg", alt: "BlinkQR APK message requests" },
+      { type: "img", src: "/assets/images/shots/bqr_7_ext.jpg", alt: "BlinkQR APK extension browser" },
+      { type: "img", src: "/assets/images/shots/bqr_4_profile.jpg", alt: "BlinkQR APK create profile" },
+      { type: "img", src: "/assets/images/shots/bqr_settings.jpg", alt: "BlinkQR APK dark settings" },
+      { type: "img", src: "/assets/images/shots/bqr_9_light.jpg", alt: "BlinkQR APK light theme" },
+      { type: "img", src: "/assets/images/shots/bqr_10_selfchat.jpg", alt: "BlinkQR APK self chat notes" }
+    ]
   },
   {
     id: "p2p-chat",
     name: "P2P Chat",
+    subtitle: "Direct Peer Chat & Calls · Social",
     filterKey: "APK",
     icon: "/assets/images/icon_p2p_chat_1798184547078.jpg",
     fallback: "P2",
     color: "#01875f",
-    actionLabel: "Download",
-    url: "https://github.com/Akhil80git/TurboHub/releases/download/1.00/P2P.apk"
+    actionLabel: "Download P2P Chat",
+    url: "https://github.com/Akhil80git/TurboHub/releases/download/1.00/P2P.apk",
+    shots: [
+      { type: "img", src: "/assets/images/shots/p2p_qr.jpg", alt: "P2PChat main chats screen" },
+      { type: "img", src: "/assets/images/shots/p2p_6_online.jpg", alt: "P2PChat global users" },
+      { type: "img", src: "/assets/images/shots/p2p_calls.jpg", alt: "P2PChat HD calls screen" },
+      { type: "img", src: "/assets/images/shots/p2p_5_requests.jpg", alt: "P2PChat message requests" },
+      { type: "img", src: "/assets/images/shots/p2p_7_ext.jpg", alt: "P2PChat extension browser" },
+      { type: "img", src: "/assets/images/shots/p2p_4_profile.jpg", alt: "P2PChat create profile" },
+      { type: "img", src: "/assets/images/shots/p2p_settings.jpg", alt: "P2PChat settings screen" },
+      { type: "img", src: "/assets/images/shots/p2p_9_light.jpg", alt: "P2PChat light theme" },
+      { type: "img", src: "/assets/images/shots/p2p_10_selfchat.jpg", alt: "P2PChat self chat notes" }
+    ]
   },
   {
     id: "p2pchat-pwa",
     name: "P2PChat",
+    subtitle: "Direct Peer Chat & Calls · PWA",
     filterKey: "PWA",
     icon: "/assets/images/real_p2pchat_pwa.png",
     iconClass: "icon-blinkqr-real",
@@ -726,6 +1013,7 @@ const ITEMS = [
   {
     id: "sheryians",
     name: "Sheryians",
+    subtitle: "Learn Coding & Development · Educational",
     filterKey: "PWA",
     icon: "/assets/images/real_sheryians.jpg",
     iconClass: "icon-sheryians-real",
@@ -737,21 +1025,34 @@ const ITEMS = [
   {
     id: "p2p-web-app",
     name: "P2P Web App",
+    subtitle: "Web App Source Package · ZIP",
     filterKey: "PWA",
     icon: "/assets/images/icon_p2p_pwa_1798184547185.jpg",
     fallback: "PW",
     color: "#334155",
-    actionLabel: "Download",
-    url: "https://github.com/Akhil80git/TurboHub/releases/download/1.00/Source%20code%20(zip)"
+    actionLabel: "Download ZIP",
+    url: "https://github.com/Akhil80git/TurboHub/releases/download/1.00/Source%20code%20(zip)",
+    shots: [
+      { type: "img", src: "/assets/images/shots/p2p_qr.jpg", alt: "P2PChat web app chats" },
+      { type: "img", src: "/assets/images/shots/p2p_6_online.jpg", alt: "P2PChat global users" },
+      { type: "img", src: "/assets/images/shots/p2p_calls.jpg", alt: "P2PChat web app calls" },
+      { type: "img", src: "/assets/images/shots/p2p_5_requests.jpg", alt: "P2PChat message requests" },
+      { type: "img", src: "/assets/images/shots/p2p_7_ext.jpg", alt: "P2PChat extension browser" },
+      { type: "img", src: "/assets/images/shots/p2p_settings.jpg", alt: "P2PChat settings" },
+      { type: "img", src: "/assets/images/shots/p2p_9_light.jpg", alt: "P2PChat light mode" },
+      { type: "img", src: "/assets/images/shots/p2p_10_selfchat.jpg", alt: "P2PChat self chat" }
+    ]
   },
   {
     id: "demo-video",
     name: "Demo Video",
+    subtitle: "Preview Clip · MP4 Video",
     filterKey: "MP4",
     icon: "/assets/images/poster_turbohub_video_1798184549175.jpg",
     fallback: "▶",
     color: "#0f172a",
     isVideo: true,
+    actionLabel: "Download Video",
     url: "https://github.com/Akhil80git/TurboHub/releases/download/788/Video.by._.the.explorer.__.DhTL-DIR5ue.mp4"
   }
 ];
@@ -764,19 +1065,140 @@ const empty = document.getElementById("emptyState");
 const searchInput = document.getElementById("searchInput");
 const tabs = Array.from(document.querySelectorAll(".tab"));
 
-const appModal = document.getElementById("appModal");
-const closeAppBtn = document.getElementById("closeAppBtn");
-const appModalIconWrap = document.getElementById("appModalIconWrap");
-const appModalImg = document.getElementById("appModalImg");
-const appModalFallback = document.getElementById("appModalFallback");
-const appModalTitle = document.getElementById("appModalTitle");
-const appModalAction = document.getElementById("appModalAction");
+const detailView = document.getElementById("detailView");
+const detailBackBtn = document.getElementById("detailBackBtn");
+const detailIconWrap = document.getElementById("detailIconWrap");
+const detailImg = document.getElementById("detailImg");
+const detailFallback = document.getElementById("detailFallback");
+const detailTitle = document.getElementById("detailTitle");
+const detailSub = document.getElementById("detailSub");
+const detailAction = document.getElementById("detailAction");
+const detailShotsSection = document.getElementById("detailShotsSection");
+const detailShotsStrip = document.getElementById("detailShotsStrip");
+const detailVideoSection = document.getElementById("detailVideoSection");
+const detailVideo = document.getElementById("detailVideo");
+const detailSuggestGrid = document.getElementById("detailSuggestGrid");
 
-const videoModal = document.getElementById("videoModal");
-const modalVideo = document.getElementById("modalVideo");
-const closeVideoBtn = document.getElementById("closeVideoBtn");
-const appSuggestGrid = document.getElementById("appSuggestGrid");
-const videoSuggestGrid = document.getElementById("videoSuggestGrid");
+const lightbox = document.getElementById("lightbox");
+const lightboxImg = document.getElementById("lightboxImg");
+const lightboxClose = document.getElementById("lightboxClose");
+const lightboxPrev = document.getElementById("lightboxPrev");
+const lightboxNext = document.getElementById("lightboxNext");
+const lightboxCount = document.getElementById("lightboxCount");
+
+let activeShots = [];
+let activeShotIdx = 0;
+
+function showLightbox(idx) {
+  if (!activeShots.length) return;
+  activeShotIdx = (idx + activeShots.length) % activeShots.length;
+  const s = activeShots[activeShotIdx];
+  lightboxImg.src = s.src;
+  lightboxImg.alt = s.alt || "Screenshot preview";
+  lightboxCount.textContent = (activeShotIdx + 1) + " / " + activeShots.length;
+  lightboxPrev.style.display = activeShots.length > 1 ? "grid" : "none";
+  lightboxNext.style.display = activeShots.length > 1 ? "grid" : "none";
+  lightbox.classList.add("open");
+}
+
+function closeLightbox() {
+  lightbox.classList.remove("open");
+  lightboxImg.src = "";
+}
+
+function buildMiniShot(shot) {
+  const card = document.createElement("div");
+  card.className = "shot-card mini-card " + (shot.theme || "mini-light");
+
+  const head = document.createElement("div");
+  head.className = "mini-head";
+  const hl = document.createElement("span");
+  hl.textContent = shot.headLeft;
+  const hr = document.createElement("span");
+  hr.textContent = shot.headRight;
+  head.append(hl, hr);
+
+  const title = document.createElement("div");
+  title.className = "mini-title";
+  title.textContent = shot.title;
+
+  const sub = document.createElement("div");
+  sub.className = "mini-sub";
+  sub.textContent = shot.sub;
+
+  card.append(head, title, sub);
+
+  if (shot.qr) {
+    const qrBox = document.createElement("div");
+    qrBox.className = "mini-qr-box";
+    qrBox.innerHTML = '<svg width="54" height="54" viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h8v8H3V3zm2 2v4h4V5H5zm8-2h8v8h-8V3zm2 2v4h4V5h-4zM3 13h8v8H3v-8zm2 2v4h4v-4H5zm10-2h2v2h-2v-2zm2 2h2v2h-2v-2zm-2 2h2v2h-2v-2zm4-4h2v6h-2v-6zm-4 6h4v2h-4v-2z"/></svg>';
+    card.appendChild(qrBox);
+  } else if (shot.call) {
+    const av = document.createElement("div");
+    av.className = "mini-call-avatar";
+    av.textContent = shot.call;
+    const acts = document.createElement("div");
+    acts.className = "mini-call-actions";
+    acts.innerHTML = '<span class="mini-call-dot">M</span><span class="mini-call-dot">V</span><span class="mini-call-dot end">×</span>';
+    card.append(av, acts);
+  } else if (shot.rows) {
+    const block = document.createElement("div");
+    block.className = "mini-block";
+    shot.rows.forEach(([k, v]) => {
+      const r = document.createElement("div");
+      r.className = "mini-row";
+      const ks = document.createElement("span");
+      ks.textContent = k;
+      const vs = document.createElement("span");
+      vs.style.opacity = "0.65";
+      vs.textContent = v;
+      r.append(ks, vs);
+      block.appendChild(r);
+    });
+    if (typeof shot.bar === "number") {
+      const bar = document.createElement("div");
+      bar.className = "mini-bar";
+      const fill = document.createElement("span");
+      fill.style.width = shot.bar + "%";
+      bar.appendChild(fill);
+      block.appendChild(bar);
+    }
+    card.appendChild(block);
+  }
+
+  if (shot.btn) {
+    const btn = document.createElement("div");
+    btn.className = "mini-btn";
+    btn.textContent = shot.btn;
+    card.appendChild(btn);
+  }
+
+  return card;
+}
+
+function renderShots(item) {
+  detailShotsStrip.innerHTML = "";
+  activeShots = (item.shots || []).filter(s => s.type === "img");
+  let imgIdx = 0;
+  (item.shots || []).forEach(shot => {
+    if (shot.type === "img") {
+      const idx = imgIdx++;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "shot-card";
+      btn.setAttribute("aria-label", "Preview " + shot.alt);
+      const img = document.createElement("img");
+      img.src = shot.src;
+      img.alt = shot.alt;
+      img.setAttribute("referrerpolicy", "no-referrer");
+      btn.appendChild(img);
+      btn.addEventListener("click", () => showLightbox(idx));
+      detailShotsStrip.appendChild(btn);
+    } else {
+      detailShotsStrip.appendChild(buildMiniShot(shot));
+    }
+  });
+}
 
 function renderSuggestions(container, currentId) {
   container.innerHTML = "";
@@ -789,15 +1211,7 @@ function renderSuggestions(container, currentId) {
       el.href = other.url;
     } else {
       el.type = "button";
-      el.addEventListener("click", () => {
-        if (other.isVideo) {
-          closeAppModal();
-          openVideo();
-        } else {
-          closeVideo();
-          openAppModal(other);
-        }
-      });
+      el.addEventListener("click", () => openDetail(other));
     }
 
     const iconBox = document.createElement("div");
@@ -825,37 +1239,41 @@ function renderSuggestions(container, currentId) {
   });
 }
 
-function openAppModal(item) {
-  appModalIconWrap.className = "icon-box" + (item.iconClass ? " " + item.iconClass : "");
-  appModalImg.src = item.icon;
-  appModalImg.alt = item.name;
-  appModalImg.onerror = () => appModalIconWrap.classList.add("failed");
-  appModalFallback.textContent = item.fallback;
-  appModalFallback.style.background = item.color;
-  appModalTitle.textContent = item.name;
-  appModalAction.href = item.url;
-  appModalAction.textContent = item.actionLabel || "Download";
-  renderSuggestions(appSuggestGrid, item.id);
-  appModal.classList.add("open");
+function openDetail(item) {
+  detailVideo.pause();
+  detailIconWrap.className = "icon-box" + (item.iconClass ? " " + item.iconClass : "");
+  detailImg.src = item.icon;
+  detailImg.alt = item.name;
+  detailImg.onerror = () => detailIconWrap.classList.add("failed");
+  detailFallback.textContent = item.fallback;
+  detailFallback.style.background = item.color;
+  detailTitle.textContent = item.name;
+  detailSub.textContent = item.subtitle || "";
+  detailAction.href = item.url;
+  detailAction.textContent = item.actionLabel || "Download";
+
+  if (item.isVideo) {
+    detailShotsSection.style.display = "none";
+    detailVideoSection.style.display = "block";
+    detailVideo.play().catch(() => {});
+  } else {
+    detailVideoSection.style.display = "none";
+    detailShotsSection.style.display = "block";
+    renderShots(item);
+    detailShotsStrip.scrollLeft = 0;
+  }
+
+  renderSuggestions(detailSuggestGrid, item.id);
+  detailView.scrollTop = 0;
+  detailView.classList.add("open");
   document.body.style.overflow = "hidden";
 }
 
-function closeAppModal() {
-  appModal.classList.remove("open");
+function closeDetail() {
+  detailView.classList.remove("open");
+  detailVideo.pause();
+  closeLightbox();
   document.body.style.overflow = "";
-}
-
-function openVideo() {
-  renderSuggestions(videoSuggestGrid, "demo-video");
-  videoModal.classList.add("open");
-  document.body.style.overflow = "hidden";
-  modalVideo.play().catch(() => {});
-}
-
-function closeVideo() {
-  videoModal.classList.remove("open");
-  document.body.style.overflow = "";
-  modalVideo.pause();
 }
 
 function render() {
@@ -879,13 +1297,7 @@ function render() {
       tile.href = item.url;
     } else {
       tile.type = "button";
-      tile.addEventListener("click", () => {
-        if (item.isVideo) {
-          openVideo();
-        } else {
-          openAppModal(item);
-        }
-      });
+      tile.addEventListener("click", () => openDetail(item));
     }
 
     const iconBox = document.createElement("div");
@@ -940,20 +1352,24 @@ searchInput.addEventListener("input", e => {
   render();
 });
 
-closeAppBtn.addEventListener("click", closeAppModal);
-appModal.addEventListener("click", e => {
-  if (e.target === appModal) closeAppModal();
-});
+detailBackBtn.addEventListener("click", closeDetail);
 
-closeVideoBtn.addEventListener("click", closeVideo);
-videoModal.addEventListener("click", e => {
-  if (e.target === videoModal) closeVideo();
+lightboxPrev.addEventListener("click", e => { e.stopPropagation(); showLightbox(activeShotIdx - 1); });
+lightboxNext.addEventListener("click", e => { e.stopPropagation(); showLightbox(activeShotIdx + 1); });
+lightboxClose.addEventListener("click", closeLightbox);
+lightbox.addEventListener("click", e => {
+  if (e.target === lightbox) closeLightbox();
 });
 
 document.addEventListener("keydown", e => {
-  if (e.key === "Escape") {
-    if (appModal.classList.contains("open")) closeAppModal();
-    if (videoModal.classList.contains("open")) closeVideo();
+  if (lightbox.classList.contains("open")) {
+    if (e.key === "Escape") closeLightbox();
+    if (e.key === "ArrowLeft") showLightbox(activeShotIdx - 1);
+    if (e.key === "ArrowRight") showLightbox(activeShotIdx + 1);
+    return;
+  }
+  if (e.key === "Escape" && detailView.classList.contains("open")) {
+    closeDetail();
   }
 });
 
@@ -963,11 +1379,7 @@ const initialOpenId = new URLSearchParams(window.location.search).get("open");
 if (initialOpenId) {
   const targetItem = ITEMS.find(item => item.id === initialOpenId && !item.isPwa);
   if (targetItem) {
-    if (targetItem.isVideo) {
-      openVideo();
-    } else {
-      openAppModal(targetItem);
-    }
+    openDetail(targetItem);
     if (window.history && window.history.replaceState) {
       window.history.replaceState({}, "", window.location.pathname);
     }

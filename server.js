@@ -22,6 +22,7 @@ const PWA_APPS = {
     id: 'p2pchat',
     name: 'P2PChat',
     shortName: 'P2PChat',
+    subtitle: 'Direct Peer Chat & Calls · PWA',
     fileSlug: 'P2PChat-PWA',
     description:
       'Instant peer-to-peer WebRTC chat and HD calls opened directly by scanning a QR code or username.',
@@ -32,11 +33,23 @@ const PWA_APPS = {
     iconSize: '512x512',
     themeColor: '#07070a',
     bgColor: '#07070a',
+    screenshots: [
+      { type: 'img', src: '/assets/images/shots/p2p_qr.jpg', alt: 'P2PChat main chats screen' },
+      { type: 'img', src: '/assets/images/shots/p2p_6_online.jpg', alt: 'P2PChat global users' },
+      { type: 'img', src: '/assets/images/shots/p2p_calls.jpg', alt: 'P2PChat HD calls screen' },
+      { type: 'img', src: '/assets/images/shots/p2p_5_requests.jpg', alt: 'P2PChat message requests' },
+      { type: 'img', src: '/assets/images/shots/p2p_7_ext.jpg', alt: 'P2PChat extension browser' },
+      { type: 'img', src: '/assets/images/shots/p2p_4_profile.jpg', alt: 'P2PChat create profile' },
+      { type: 'img', src: '/assets/images/shots/p2p_settings.jpg', alt: 'P2PChat settings screen' },
+      { type: 'img', src: '/assets/images/shots/p2p_9_light.jpg', alt: 'P2PChat light theme' },
+      { type: 'img', src: '/assets/images/shots/p2p_10_selfchat.jpg', alt: 'P2PChat self chat notes' },
+    ],
   },
   sheryians: {
     id: 'sheryians',
     name: 'Sheryians Coding School',
     shortName: 'Sheryians',
+    subtitle: 'Learn Coding & Development · Educational',
     fileSlug: 'Sheryians-Coding-School-PWA',
     description:
       'Learn coding with Sheryians Coding School. Explore web development, data science, and job-ready programs in India.',
@@ -47,6 +60,15 @@ const PWA_APPS = {
     iconSize: '1440x1440',
     themeColor: '#000000',
     bgColor: '#000000',
+    screenshots: [
+      { type: 'img', src: '/assets/images/shots/sheryians_1.jpg', alt: 'Sheryians Coding School home' },
+      { type: 'img', src: '/assets/images/shots/sheryians_2.jpg', alt: 'Sheryians community & start learning' },
+      { type: 'img', src: '/assets/images/shots/sheryians_3.jpg', alt: 'Sheryians courses overview' },
+      { type: 'img', src: '/assets/images/shots/sheryians_4.jpg', alt: 'Sheryians campus events & reviews' },
+      { type: 'img', src: '/assets/images/shots/sheryians_5.jpg', alt: 'Sheryians YouTube tutorials' },
+      { type: 'img', src: '/assets/images/shots/sheryians_6.jpg', alt: 'Sheryians live AI cohorts' },
+      { type: 'img', src: '/assets/images/shots/sheryians_7.jpg', alt: 'Why Sheryians comparison' },
+    ],
   },
 };
 
@@ -168,9 +190,45 @@ app.get(['/pwa/:id', '/pwa/:id/'], (req, res) => {
 
   const safeName = escapeHtml(item.name);
   const safeShort = escapeHtml(item.shortName);
+  const safeSub = escapeHtml(item.subtitle || '');
   const safeDesc = escapeHtml(item.description);
-  const safeUrl = escapeHtml(item.url);
   const safeIcon = `/assets/images/${item.iconFile}`;
+
+  const shotsHtml = (item.screenshots || [])
+    .map((s) => {
+      if (s.type === 'img') {
+        return (
+          `<button type="button" class="shot-card" data-zoom="${escapeHtml(s.src)}" data-alt="${escapeHtml(s.alt)}" aria-label="Preview ${escapeHtml(s.alt)}">` +
+          `<img src="${escapeHtml(s.src)}" alt="${escapeHtml(s.alt)}" referrerpolicy="no-referrer">` +
+          `</button>`
+        );
+      }
+      let middle = '';
+      if (s.qr) {
+        middle = `<div class="mini-qr-box"><svg width="54" height="54" viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h8v8H3V3zm2 2v4h4V5H5zm8-2h8v8h-8V3zm2 2v4h4V5h-4zM3 13h8v8H3v-8zm2 2v4h4v-4H5zm10-2h2v2h-2v-2zm2 2h2v2h-2v-2zm-2 2h2v2h-2v-2zm4-4h2v6h-2v-6zm-4 6h4v2h-4v-2z"/></svg></div>`;
+      } else if (s.call) {
+        middle = `<div class="mini-call-avatar">${escapeHtml(s.call)}</div><div class="mini-call-actions"><span class="mini-call-dot">M</span><span class="mini-call-dot">V</span><span class="mini-call-dot end">×</span></div>`;
+      } else if (s.rows) {
+        const rowsHtml = s.rows
+          .map(([k, v]) => `<div class="mini-row"><span>${escapeHtml(k)}</span><span style="opacity:.65">${escapeHtml(v)}</span></div>`)
+          .join('');
+        const barHtml = typeof s.bar === 'number'
+          ? `<div class="mini-bar"><span style="width:${s.bar}%"></span></div>`
+          : '';
+        middle = `<div class="mini-block">${rowsHtml}${barHtml}</div>`;
+      }
+      const btnHtml = s.btn ? `<div class="mini-btn">${escapeHtml(s.btn)}</div>` : '';
+      return (
+        `<div class="shot-card mini-card ${escapeHtml(s.theme || 'mini-dark')}">` +
+        `<div class="mini-head"><span>${escapeHtml(s.headLeft)}</span><span>${escapeHtml(s.headRight)}</span></div>` +
+        `<div class="mini-title">${escapeHtml(s.title)}</div>` +
+        `<div class="mini-sub">${escapeHtml(s.sub)}</div>` +
+        middle +
+        btnHtml +
+        `</div>`
+      );
+    })
+    .join('');
 
   const suggestionsHtml = SUGGESTION_APPS
     .filter((s) => s.id !== item.id)
@@ -178,7 +236,7 @@ app.get(['/pwa/:id', '/pwa/:id/'], (req, res) => {
     .map(
       (s) =>
         `<a class="suggest-item" href="${escapeHtml(s.href)}">` +
-        `<div class="suggest-icon ${escapeHtml(s.iconClass)}"><img src="${escapeHtml(s.icon)}" alt="${escapeHtml(s.name)}"></div>` +
+        `<div class="suggest-icon ${escapeHtml(s.iconClass)}"><img src="${escapeHtml(s.icon)}" alt="${escapeHtml(s.name)}" referrerpolicy="no-referrer"></div>` +
         `<span class="suggest-name">${escapeHtml(s.name)}</span>` +
         `</a>`
     )
@@ -204,84 +262,92 @@ app.get(['/pwa/:id', '/pwa/:id/'], (req, res) => {
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
-    height: 100%;
-    font-family: "DM Sans", system-ui, -apple-system, sans-serif;
-    background: #f8f9fa;
-    color: #181a1b;
+    min-height: 100%;
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    background: #ffffff;
+    color: #16181a;
     -webkit-font-smoothing: antialiased;
   }
   .installer-view {
     min-height: 100vh;
     min-height: 100dvh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 24px 16px;
+    background: #ffffff;
+  }
+  .detail-inner {
+    width: 100%;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 14px 16px 40px;
   }
   .topbar-link {
-    width: 100%;
-    max-width: 310px;
-    margin-bottom: 10px;
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    color: #5f6368;
+    gap: 6px;
+    min-height: 36px;
+    color: #666c74;
     text-decoration: none;
-    font-size: 12.5px;
-    font-weight: 500;
+    font-size: 13.5px;
+    font-weight: 600;
+    margin-bottom: 12px;
   }
-  .topbar-link:hover { color: #181a1b; }
-  .card {
-    width: 100%;
-    max-width: 310px;
-    background: #ffffff;
-    border: 1px solid #e5e7eb;
-    border-radius: 16px;
-    padding: 20px 18px 16px;
-    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+  .topbar-link:hover { color: #16181a; }
+  .detail-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 18px;
   }
   .icon {
-    width: 60px;
-    height: 60px;
-    border-radius: 15px;
+    width: 66px;
+    height: 66px;
+    border-radius: 16px;
     object-fit: cover;
     background: ${escapeHtml(item.bgColor)};
     border: 1px solid rgba(0, 0, 0, 0.08);
     flex-shrink: 0;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
   }
+  .detail-meta { min-width: 0; flex: 1; }
   .title {
-    font-family: "Plus Jakarta Sans", system-ui, sans-serif;
-    font-size: 17px;
+    font-size: 21px;
     font-weight: 800;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.025em;
     line-height: 1.2;
-    color: #181a1b;
+    color: #16181a;
+    margin-bottom: 4px;
+    text-wrap: balance;
+  }
+  .subtitle {
+    font-size: 13px;
+    font-weight: 500;
+    color: #666c74;
+    line-height: 1.35;
   }
   .btn-row {
     display: flex;
     flex-direction: column;
     gap: 8px;
+    margin-bottom: 24px;
   }
   .btn {
     width: 100%;
-    min-height: 36px;
-    padding: 8px 14px;
-    border-radius: 9px;
-    font-size: 13px;
+    height: 44px;
+    padding: 0 16px;
+    border-radius: 10px;
+    font-size: 14px;
     font-weight: 700;
-    border: 1px solid #e5e7eb;
-    background: #f8f9fa;
-    color: #181a1b;
+    border: 1px solid #e6e8eb;
+    background: #f5f6f8;
+    color: #16181a;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 6px;
     text-decoration: none;
-    transition: background-color 150ms ease, transform 120ms ease;
+    transition: background-color 140ms ease, transform 120ms ease;
   }
-  .btn:hover { background: #eef1f4; }
+  .btn:hover { background: #eceef1; }
   .btn:active { transform: scale(0.98); }
   .btn-primary {
     background: #01875f;
@@ -291,64 +357,166 @@ app.get(['/pwa/:id', '/pwa/:id/'], (req, res) => {
   .btn-primary:hover { background: #01704f; }
   .btn-primary:disabled { background: #6b7280; border-color: #6b7280; cursor: default; }
   .status-box {
-    margin-top: 12px;
-    padding: 9px 11px;
-    border-radius: 8px;
-    background: #f8f9fa;
-    border: 1px solid #e5e7eb;
-    font-size: 12px;
+    margin: -14px 0 22px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: #f5f6f8;
+    border: 1px solid #e6e8eb;
+    font-size: 12.5px;
     color: #4a4f55;
     line-height: 1.45;
     display: none;
   }
   .status-box.show { display: block; }
   .status-box.ok { background: #e6f4ef; border-color: #b7e1d1; color: #0b5d44; }
-  .suggest-wrap {
-    margin-top: 16px;
-    padding-top: 14px;
-    border-top: 1px solid #e5e7eb;
-    text-align: left;
-  }
-  .suggest-label {
-    font-size: 11px;
+  .section-title {
+    font-size: 15px;
     font-weight: 700;
-    color: #5f6368;
-    margin-bottom: 8px;
+    letter-spacing: -0.015em;
+    color: #16181a;
+    margin-bottom: 12px;
+  }
+  .shots-strip {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    padding: 2px 2px 10px;
+    margin: 0 -2px 20px;
+    scrollbar-width: thin;
+    scrollbar-color: #d1d5db transparent;
+  }
+  .shots-strip::-webkit-scrollbar { height: 5px; }
+  .shots-strip::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 999px; }
+  .shot-card {
+    flex: 0 0 162px;
+    aspect-ratio: 9 / 16;
+    scroll-snap-align: start;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid #e6e8eb;
+    background: #f5f6f8;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+    padding: 0;
+    cursor: zoom-in;
+    display: block;
+    text-align: left;
+    transition: transform 150ms ease;
+  }
+  .shot-card:hover { transform: translateY(-2px); }
+  .shot-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .shot-card.mini-card {
+    cursor: default;
+    padding: 12px 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .shot-card.mini-card:hover { transform: none; }
+  .mini-dark { background: #0d1016; color: #f3f4f6; border-color: #1f2430; }
+  .mini-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10px;
+    font-weight: 700;
+    opacity: 0.9;
+    padding-bottom: 6px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+  }
+  .mini-title { font-size: 13px; font-weight: 800; line-height: 1.2; letter-spacing: -0.02em; }
+  .mini-sub { font-size: 10px; line-height: 1.4; opacity: 0.72; }
+  .mini-block {
+    border-radius: 9px;
+    padding: 9px;
+    background: rgba(148, 163, 184, 0.14);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .mini-row { display: flex; align-items: center; justify-content: space-between; font-size: 10px; font-weight: 600; }
+  .mini-bar { height: 5px; border-radius: 999px; background: rgba(148, 163, 184, 0.28); overflow: hidden; }
+  .mini-bar > span { display: block; height: 100%; border-radius: 999px; background: #01875f; }
+  .mini-btn {
+    margin-top: auto;
+    height: 30px;
+    border-radius: 8px;
+    background: #01875f;
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+  }
+  .mini-qr-box {
+    width: 82px;
+    height: 82px;
+    margin: 8px auto;
+    border-radius: 12px;
+    background: #ffffff;
+    border: 2px solid #01875f;
+    display: grid;
+    place-items: center;
+    color: #0f172a;
+  }
+  .mini-call-avatar {
+    width: 60px;
+    height: 60px;
+    border-radius: 999px;
+    margin: 18px auto 6px;
+    background: linear-gradient(135deg, #01875f, #0ea5e9);
+    display: grid;
+    place-items: center;
+    color: #ffffff;
+    font-size: 18px;
+    font-weight: 800;
+  }
+  .mini-call-actions { margin-top: auto; display: flex; justify-content: center; gap: 10px; }
+  .mini-call-dot {
+    width: 30px;
+    height: 30px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    display: grid;
+    place-items: center;
+    font-size: 11px;
+  }
+  .mini-call-dot.end { background: #dc2626; }
+  .suggest-wrap {
+    padding-top: 18px;
+    border-top: 1px solid #e6e8eb;
+    text-align: left;
   }
   .suggest-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 6px;
+    gap: 8px;
   }
   .suggest-item {
     display: flex;
     flex-direction: column;
     align-items: center;
     text-align: center;
-    padding: 6px 2px;
-    border-radius: 10px;
+    padding: 8px 4px;
+    border-radius: 12px;
     color: inherit;
     text-decoration: none;
     transition: background-color 130ms ease;
   }
-  .suggest-item:hover { background: #f3f4f6; }
+  .suggest-item:hover { background: #f5f6f8; }
   .suggest-icon {
     position: relative;
-    width: 40px;
-    height: 40px;
-    border-radius: 10px;
+    width: 54px;
+    height: 54px;
+    border-radius: 14px;
     overflow: hidden;
-    background: #f3f4f6;
+    background: #f5f6f8;
     border: 1px solid rgba(0, 0, 0, 0.07);
-    margin: 0 auto 4px;
-    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
+    margin: 0 auto 6px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
   }
-  .suggest-icon img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-  }
+  .suggest-icon img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .suggest-icon.icon-dca-real { background: #0f172a; }
   .suggest-icon.icon-dca-real img { transform: scale(1.36); }
   .suggest-icon.icon-pikashow-real { background: #3d3e42; }
@@ -357,13 +525,72 @@ app.get(['/pwa/:id', '/pwa/:id/'], (req, res) => {
   .suggest-icon.icon-blinkqr-real img { transform: scale(1.04); }
   .suggest-icon.icon-sheryians-real { background: #000000; }
   .suggest-name {
-    font-size: 10px;
+    font-size: 11.5px;
     font-weight: 600;
-    color: #181a1b;
+    color: #16181a;
     width: 100%;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(9, 11, 16, 0.88);
+    backdrop-filter: blur(6px);
+  }
+  .lightbox.open { display: flex; }
+  .lightbox img { max-width: 100%; max-height: 88vh; border-radius: 14px; box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5); display: block; }
+  .lightbox-close {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    width: 38px;
+    height: 38px;
+    border-radius: 999px;
+    border: none;
+    background: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+    font-size: 22px;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+  }
+  .lightbox-nav {
+    position: fixed;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 40px;
+    height: 40px;
+    border-radius: 999px;
+    border: none;
+    background: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    z-index: 2;
+  }
+  .lightbox-prev { left: 12px; }
+  .lightbox-next { right: 12px; }
+  .lightbox-count {
+    position: fixed;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 12px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.9);
+    background: rgba(0, 0, 0, 0.45);
+    padding: 4px 10px;
+    border-radius: 999px;
   }
   .app-shell {
     position: fixed;
@@ -374,29 +601,54 @@ app.get(['/pwa/:id', '/pwa/:id/'], (req, res) => {
   }
   .app-shell.active { display: flex; }
   .app-shell iframe { flex: 1; width: 100%; border: 0; background: #ffffff; }
+  @media (min-width: 640px) {
+    .detail-inner { padding: 24px 24px 56px; }
+    .icon { width: 72px; height: 72px; }
+    .title { font-size: 24px; }
+    .shot-card { flex: 0 0 192px; }
+    .suggest-icon { width: 60px; height: 60px; }
+  }
   @media (display-mode: standalone) {
     .installer-view { display: none !important; }
+    .lightbox { display: none !important; }
     .app-shell { display: flex !important; }
   }
 </style>
 </head>
 <body>
 <main class="installer-view" id="installerView">
-  <a href="/" class="topbar-link">← TurboHub</a>
-  <section class="card" style="text-align:center;">
-    <img src="${safeIcon}" alt="${safeName}" class="icon" style="margin:0 auto 10px; display:block;">
-    <h1 class="title" style="margin-bottom:14px;">${safeName}</h1>
+  <div class="detail-inner">
+    <a href="/" class="topbar-link">← TurboHub</a>
+    <div class="detail-head">
+      <img src="${safeIcon}" alt="${safeName}" class="icon" referrerpolicy="no-referrer">
+      <div class="detail-meta">
+        <h1 class="title">${safeName}</h1>
+        <p class="subtitle">${safeSub}</p>
+      </div>
+    </div>
     <div class="btn-row">
-      <button type="button" class="btn btn-primary" id="installBtn">Install</button>
-      <button type="button" class="btn" id="openAppBtn" style="display:none;">Open</button>
+      <button type="button" class="btn btn-primary" id="installBtn">Install ${safeShort}</button>
+      <button type="button" class="btn" id="openAppBtn" style="display:none;">Open ${safeShort}</button>
     </div>
     <div class="status-box" id="statusBox" role="status" aria-live="polite"></div>
+
+    <h2 class="section-title">Screenshots</h2>
+    <div class="shots-strip">${shotsHtml}</div>
+
     <div class="suggest-wrap">
-      <div class="suggest-label">More apps</div>
+      <h2 class="section-title">More apps</h2>
       <div class="suggest-grid">${suggestionsHtml}</div>
     </div>
-  </section>
+  </div>
 </main>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Screenshot preview">
+  <button type="button" class="lightbox-close" id="lightboxClose" aria-label="Close">×</button>
+  <button type="button" class="lightbox-nav lightbox-prev" id="lightboxPrev" aria-label="Previous">‹</button>
+  <img id="lightboxImg" src="" alt="Screenshot preview">
+  <button type="button" class="lightbox-nav lightbox-next" id="lightboxNext" aria-label="Next">›</button>
+  <div class="lightbox-count" id="lightboxCount"></div>
+</div>
 
 <div class="app-shell" id="appShell"></div>
 
@@ -412,6 +664,49 @@ app.get(['/pwa/:id', '/pwa/:id/'], (req, res) => {
   const statusBox = document.getElementById('statusBox');
   const installerView = document.getElementById('installerView');
   const appShell = document.getElementById('appShell');
+  const lightbox = document.getElementById('lightbox');
+  const lightboxImg = document.getElementById('lightboxImg');
+  const lightboxClose = document.getElementById('lightboxClose');
+  const lightboxPrev = document.getElementById('lightboxPrev');
+  const lightboxNext = document.getElementById('lightboxNext');
+  const lightboxCount = document.getElementById('lightboxCount');
+
+  const zoomCards = Array.from(document.querySelectorAll('.shot-card[data-zoom]'));
+  let zoomIndex = 0;
+
+  function showLightbox(idx) {
+    if (!zoomCards.length) return;
+    zoomIndex = (idx + zoomCards.length) % zoomCards.length;
+    const card = zoomCards[zoomIndex];
+    lightboxImg.src = card.getAttribute('data-zoom');
+    lightboxImg.alt = card.getAttribute('data-alt') || 'Screenshot preview';
+    lightboxCount.textContent = (zoomIndex + 1) + ' / ' + zoomCards.length;
+    lightboxPrev.style.display = zoomCards.length > 1 ? 'grid' : 'none';
+    lightboxNext.style.display = zoomCards.length > 1 ? 'grid' : 'none';
+    lightbox.classList.add('open');
+  }
+
+  zoomCards.forEach((card, i) => {
+    card.addEventListener('click', () => showLightbox(i));
+  });
+
+  function closeLightbox() {
+    lightbox.classList.remove('open');
+    lightboxImg.src = '';
+  }
+
+  lightboxPrev.addEventListener('click', (e) => { e.stopPropagation(); showLightbox(zoomIndex - 1); });
+  lightboxNext.addEventListener('click', (e) => { e.stopPropagation(); showLightbox(zoomIndex + 1); });
+  lightboxClose.addEventListener('click', closeLightbox);
+  lightbox.addEventListener('click', (e) => {
+    if (e.target === lightbox) closeLightbox();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (!lightbox.classList.contains('open')) return;
+    if (e.key === 'Escape') closeLightbox();
+    if (e.key === 'ArrowLeft') showLightbox(zoomIndex - 1);
+    if (e.key === 'ArrowRight') showLightbox(zoomIndex + 1);
+  });
 
   function mountAppIframe() {
     if (appShell.querySelector('iframe')) return;
