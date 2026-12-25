@@ -171,36 +171,30 @@ app.get(['/pwa/:id', '/pwa/:id/'], (req, res) => {
   }
   .topbar-link {
     width: 100%;
-    max-width: 460px;
-    margin-bottom: 14px;
+    max-width: 290px;
+    margin-bottom: 10px;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     color: #5f6368;
     text-decoration: none;
-    font-size: 14px;
+    font-size: 12.5px;
     font-weight: 500;
   }
   .topbar-link:hover { color: #181a1b; }
   .card {
     width: 100%;
-    max-width: 460px;
+    max-width: 290px;
     background: #ffffff;
     border: 1px solid #e5e7eb;
-    border-radius: 22px;
-    padding: 32px 28px;
-    box-shadow: 0 12px 34px rgba(15, 23, 42, 0.07);
-  }
-  .head {
-    display: flex;
-    align-items: center;
-    gap: 18px;
-    margin-bottom: 20px;
+    border-radius: 16px;
+    padding: 20px 18px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
   }
   .icon {
-    width: 88px;
-    height: 88px;
-    border-radius: 20px;
+    width: 60px;
+    height: 60px;
+    border-radius: 15px;
     object-fit: cover;
     background: ${escapeHtml(item.bgColor)};
     border: 1px solid rgba(0, 0, 0, 0.08);
@@ -208,35 +202,24 @@ app.get(['/pwa/:id', '/pwa/:id/'], (req, res) => {
   }
   .title {
     font-family: "Plus Jakarta Sans", system-ui, sans-serif;
-    font-size: 24px;
+    font-size: 17px;
     font-weight: 800;
-    letter-spacing: -0.025em;
-    line-height: 1.15;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
     color: #181a1b;
-  }
-  .meta {
-    font-size: 13px;
-    color: #5f6368;
-    margin-top: 6px;
-  }
-  .desc {
-    font-size: 14.5px;
-    color: #4a4f55;
-    line-height: 1.65;
-    margin-bottom: 24px;
   }
   .btn-row {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 8px;
   }
   .btn {
     width: 100%;
-    min-height: 46px;
-    padding: 12px 18px;
-    border-radius: 10px;
-    font-size: 15px;
-    font-weight: 600;
+    min-height: 36px;
+    padding: 8px 14px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 700;
     border: 1px solid #e5e7eb;
     background: #f8f9fa;
     color: #181a1b;
@@ -244,12 +227,12 @@ app.get(['/pwa/:id', '/pwa/:id/'], (req, res) => {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
+    gap: 6px;
     text-decoration: none;
     transition: background-color 150ms ease, transform 120ms ease;
   }
   .btn:hover { background: #eef1f4; }
-  .btn:active { transform: scale(0.99); }
+  .btn:active { transform: scale(0.98); }
   .btn-primary {
     background: #01875f;
     border-color: #01875f;
@@ -258,14 +241,14 @@ app.get(['/pwa/:id', '/pwa/:id/'], (req, res) => {
   .btn-primary:hover { background: #01704f; }
   .btn-primary:disabled { background: #6b7280; border-color: #6b7280; cursor: default; }
   .status-box {
-    margin-top: 16px;
-    padding: 12px 14px;
-    border-radius: 10px;
+    margin-top: 12px;
+    padding: 9px 11px;
+    border-radius: 8px;
     background: #f8f9fa;
     border: 1px solid #e5e7eb;
-    font-size: 13px;
+    font-size: 12px;
     color: #4a4f55;
-    line-height: 1.5;
+    line-height: 1.45;
     display: none;
   }
   .status-box.show { display: block; }
@@ -287,19 +270,13 @@ app.get(['/pwa/:id', '/pwa/:id/'], (req, res) => {
 </head>
 <body>
 <main class="installer-view" id="installerView">
-  <a href="/" class="topbar-link">← Back to TurboHub</a>
-  <section class="card">
-    <div class="head">
-      <img src="${safeIcon}" alt="${safeName} icon" class="icon">
-      <div>
-        <h1 class="title">${safeName}</h1>
-        <p class="meta">PWA · Installable App</p>
-      </div>
-    </div>
-    <p class="desc">${safeDesc}</p>
+  <a href="/" class="topbar-link">← TurboHub</a>
+  <section class="card" style="text-align:center;">
+    <img src="${safeIcon}" alt="${safeName}" class="icon" style="margin:0 auto 10px; display:block;">
+    <h1 class="title" style="margin-bottom:14px;">${safeName}</h1>
     <div class="btn-row">
-      <button type="button" class="btn btn-primary" id="installBtn">Install ${safeShort}</button>
-      <button type="button" class="btn" id="openAppBtn" style="display:none;">Open App</button>
+      <button type="button" class="btn btn-primary" id="installBtn">Install</button>
+      <button type="button" class="btn" id="openAppBtn" style="display:none;">Open</button>
     </div>
     <div class="status-box" id="statusBox" role="status" aria-live="polite"></div>
   </section>
