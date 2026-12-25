@@ -1435,40 +1435,38 @@ const CATALOG = [
     name: "P2PChat",
     type: "PWA",
     filterKey: "PWA",
-    size: "Installable",
-    release: "Direct",
+    size: "Direct Install",
+    release: "App",
     description: "Instant peer-to-peer WebRTC chat and HD calls opened directly by scanning a QR code or username.",
     icon: "/assets/images/real_p2pchat_pwa.png",
     iconClass: "icon-blinkqr-real",
     fallbackText: "PC",
     fallbackColor: "#07070a",
-    downloadLabel: "Download PWA",
-    secondaryLabel: "Install",
-    installUrl: "/pwa/p2pchat/",
+    isDirectPwa: true,
+    downloadLabel: "Install App",
     copyUrl: "https://p2pchat-lake.vercel.app/",
-    guideTitle: "Install right from TurboHub",
-    guideBody: "Tap Install to open P2PChat's standalone TurboHub installer and add it directly to your home screen, or tap Download PWA to save the full packaged ZIP (manifest, icon, service worker, and launcher).",
-    downloadUrl: "/api/pwa/p2pchat/download"
+    guideTitle: "Direct install (no ZIP needed)",
+    guideBody: "Tap Install App to open P2PChat's TurboHub installer sheet and add the real app icon straight to your phone home screen or desktop — no files to extract.",
+    downloadUrl: "/pwa/p2pchat/?install=1"
   },
   {
     id: "sheryians",
     name: "Sheryians Coding School",
     type: "PWA",
     filterKey: "PWA",
-    size: "Installable",
-    release: "Direct",
+    size: "Direct Install",
+    release: "App",
     description: "Learn coding with Sheryians Coding School. Explore web development, data science, and job-ready programs in India.",
     icon: "/assets/images/real_sheryians.jpg",
     iconClass: "icon-sheryians-real",
     fallbackText: "SC",
     fallbackColor: "#000000",
-    downloadLabel: "Download PWA",
-    secondaryLabel: "Install",
-    installUrl: "/pwa/sheryians/",
+    isDirectPwa: true,
+    downloadLabel: "Install App",
     copyUrl: "https://sheryians.com/",
-    guideTitle: "Install right from TurboHub",
-    guideBody: "Tap Install to launch the standalone TurboHub installer and add Sheryians directly to your device, or tap Download PWA to save the complete packaged ZIP archive.",
-    downloadUrl: "/api/pwa/sheryians/download"
+    guideTitle: "Direct install (no ZIP needed)",
+    guideBody: "Tap Install App to open the TurboHub installer sheet and add Sheryians straight to your device as a standalone app — no files to extract.",
+    downloadUrl: "/pwa/sheryians/?install=1"
   }
 ];
 
@@ -1648,7 +1646,7 @@ function renderCatalog() {
     const downloadLink = document.createElement("a");
     downloadLink.className = "btn-primary";
     downloadLink.href = item.downloadUrl;
-    if (!item.isExternal) {
+    if (!item.isExternal && !item.isDirectPwa) {
       downloadLink.setAttribute("download", "");
     }
     if (item.downloadUrl.startsWith("http")) {
@@ -1663,12 +1661,10 @@ function renderCatalog() {
     const secondaryBtn = document.createElement("button");
     secondaryBtn.type = "button";
     secondaryBtn.className = "btn-secondary";
-    secondaryBtn.textContent = item.isVideo ? "Watch" : (item.secondaryLabel || "Details");
+    secondaryBtn.textContent = item.isVideo ? "Watch" : "Details";
     secondaryBtn.addEventListener("click", () => {
       if (item.isVideo) {
         scrollToAndPlayVideo();
-      } else if (item.installUrl) {
-        window.location.href = item.installUrl;
       } else {
         openModal(item);
       }
@@ -1709,7 +1705,7 @@ function openModal(item) {
   modalGuideBody.textContent = item.guideBody;
   modalDownloadBtn.href = item.downloadUrl;
   modalDownloadBtn.textContent = item.downloadLabel;
-  if (item.isExternal) {
+  if (item.isExternal || item.isDirectPwa) {
     modalDownloadBtn.removeAttribute("download");
   } else {
     modalDownloadBtn.setAttribute("download", "");
@@ -1722,12 +1718,7 @@ function openModal(item) {
     modalDownloadBtn.removeAttribute("rel");
   }
   const modalInstallBtn = document.getElementById("modalInstallBtn");
-  if (item.installUrl) {
-    modalInstallBtn.href = item.installUrl;
-    modalInstallBtn.style.display = "inline-flex";
-  } else {
-    modalInstallBtn.style.display = "none";
-  }
+  modalInstallBtn.style.display = "none";
   modalCopyBtn.textContent = "Copy Link";
 
   if (item.isVideo) {

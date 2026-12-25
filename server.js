@@ -171,11 +171,31 @@ app.get(['/pwa/:id', '/pwa/:id/'], (req, res) => {
   .btn-primary:hover { background: #01704f; }
   iframe { flex: 1; width: 100%; border: 0; background: #ffffff; }
   @media (display-mode: standalone) { .bar { display: none; } }
+  .install-sheet {
+    position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
+    width: min(440px, calc(100vw - 24px));
+    background: #ffffff; color: #181a1b;
+    border: 1px solid #e5e7eb; border-radius: 16px;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.24);
+    padding: 16px; z-index: 25;
+    display: none; align-items: center; gap: 14px;
+  }
+  .install-sheet.show { display: flex; }
+  .sheet-icon { width: 52px; height: 52px; border-radius: 12px; object-fit: cover; background: ${escapeHtml(item.bgColor)}; flex-shrink: 0; }
+  .sheet-copy { flex: 1; min-width: 0; }
+  .sheet-copy strong { display: block; font-size: 15px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sheet-copy span { display: block; font-size: 12.5px; color: #5f6368; margin-top: 2px; }
+  .sheet-close {
+    width: 28px; height: 28px; border: none; border-radius: 999px;
+    background: #f1f3f4; color: #4a4f55; cursor: pointer; font-size: 16px; flex-shrink: 0;
+  }
+  @media (display-mode: standalone) { .bar, .install-sheet { display: none !important; } }
   .hint {
-    position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+    position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
     background: rgba(17, 24, 39, 0.94); color: #f8fafc; font-size: 12.5px;
-    padding: 10px 14px; border-radius: 9px; box-shadow: 0 12px 30px rgba(0,0,0,0.3);
-    display: none; max-width: calc(100vw - 32px); text-align: center; z-index: 20;
+    padding: 11px 16px; border-radius: 10px; box-shadow: 0 12px 30px rgba(0,0,0,0.3);
+    display: none; max-width: calc(100vw - 32px); text-align: center; z-index: 30;
+    line-height: 1.45;
   }
 </style>
 </head>
@@ -189,8 +209,6 @@ app.get(['/pwa/:id', '/pwa/:id/'], (req, res) => {
     </div>
     <div class="actions">
       <button type="button" class="btn btn-primary" id="installBtn">Install App</button>
-      <a href="/api/pwa/${item.id}/download" class="btn" download>Download ZIP</a>
-      <a href="${safeUrl}" class="btn" target="_blank" rel="noopener noreferrer">Open Tab</a>
     </div>
   </header>
   <iframe
@@ -199,18 +217,51 @@ app.get(['/pwa/:id', '/pwa/:id/'], (req, res) => {
     allow="camera; microphone; clipboard-read; clipboard-write; fullscreen; display-capture; geolocation"
   ></iframe>
 </div>
+
+<div class="install-sheet" id="installSheet" role="region" aria-label="Install ${safeName}">
+  <img src="${safeIcon}" alt="${safeName}" class="sheet-icon">
+  <div class="sheet-copy">
+    <strong>${safeName}</strong>
+    <span id="sheetStatus">Ready to install directly — no ZIP or extract.</span>
+  </div>
+  <button type="button" class="btn btn-primary" id="sheetInstallBtn">Install</button>
+  <button type="button" class="sheet-close" id="sheetCloseBtn" aria-label="Dismiss">×</button>
+</div>
+
 <div class="hint" id="hintBox" role="status"></div>
 <script>
   let deferredPrompt = null;
   const installBtn = document.getElementById('installBtn');
+  const installSheet = document.getElementById('installSheet');
+  const sheetInstallBtn = document.getElementById('sheetInstallBtn');
+  const sheetCloseBtn = document.getElementById('sheetCloseBtn');
+  const sheetStatus = document.getElementById('sheetStatus');
   const hintBox = document.getElementById('hintBox');
+  const wantsInstall = new URLSearchParams(window.location.search).get('install') === '1';
 
   function showHint(msg) {
     hintBox.textContent = msg;
     hintBox.style.display = 'block';
     clearTimeout(showHint._t);
-    showHint._t = setTimeout(() => { hintBox.style.display = 'none'; }, 5500);
+    showHint._t = setTimeout(() => { hintBox.style.display = 'none'; }, 6000);
   }
+
+  function markInstalled() {
+    installBtn.textContent = 'Installed';
+    installBtn.disabled = true;
+    sheetInstallBtn.textContent = 'Installed';
+    sheetInstallBtn.disabled = true;
+    sheetStatus.textContent = 'Added to your device.';
+    setTimeout(() => installSheet.classList.remove('show'), 2200);
+  }
+
+  if (wantsInstall && !window.matchMedia('(display-mode: standalone)').matches) {
+    installSheet.classList.add('show');
+  }
+
+  sheetCloseBtn.addEventListener('click', () => {
+    installSheet.classList.remove('show');
+  });
 
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('/pwa/sw.js', { scope: '/pwa/' }).catch(() => {});
@@ -219,29 +270,34 @@ app.get(['/pwa/:id', '/pwa/:id/'], (req, res) => {
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     deferredPrompt = e;
-    installBtn.textContent = 'Install App';
+    sheetStatus.textContent = 'Tap Install to add ${safeShort} directly.';
+    if (!window.matchMedia('(display-mode: standalone)').matches) {
+      installSheet.classList.add('show');
+    }
   });
 
   window.addEventListener('appinstalled', () => {
     deferredPrompt = null;
-    installBtn.textContent = 'Installed';
-    installBtn.disabled = true;
+    markInstalled();
     showHint('${safeShort} installed on your device.');
   });
 
-  installBtn.addEventListener('click', async () => {
+  async function triggerInstall() {
     if (deferredPrompt) {
       deferredPrompt.prompt();
       const result = await deferredPrompt.userChoice;
       if (result.outcome === 'accepted') {
-        installBtn.textContent = 'Installed';
-        installBtn.disabled = true;
+        markInstalled();
       }
       deferredPrompt = null;
     } else {
-      showHint('Use your browser menu (⋮ or Share) → Install app / Add to Home screen to install ${safeShort}.');
+      installSheet.classList.remove('show');
+      showHint('In your browser menu (⋮ or Share), tap "Install app" / "Add to Home screen" to install ${safeShort} directly with no ZIP.');
     }
-  });
+  }
+
+  installBtn.addEventListener('click', triggerInstall);
+  sheetInstallBtn.addEventListener('click', triggerInstall);
 </script>
 </body>
 </html>`);
