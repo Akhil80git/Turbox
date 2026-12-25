@@ -207,6 +207,8 @@ main {
   background: transparent;
   cursor: pointer;
   color: inherit;
+  content-visibility: auto;
+  contain-intrinsic-size: 96px 104px;
   transition: background-color 140ms var(--ease), transform 140ms var(--ease);
 }
 
@@ -250,6 +252,8 @@ main {
 .icon-box.icon-blinkqr-real img { transform: scale(1.04); }
 
 .icon-box.icon-sheryians-real { background: #000000; }
+
+.icon-box.icon-site-shot img { object-position: top center; }
 
 .play-overlay {
   position: absolute;
@@ -784,7 +788,7 @@ main {
   .tabs { order: 2; }
 
   .tab {
-    padding: 0 8px;
+    padding: 0 7px;
     font-size: 11px;
   }
 
@@ -838,6 +842,7 @@ main {
       <button type="button" class="tab active" role="tab" aria-selected="true" data-filter="ALL">All</button>
       <button type="button" class="tab" role="tab" aria-selected="false" data-filter="APK">Apps</button>
       <button type="button" class="tab" role="tab" aria-selected="false" data-filter="PWA">PWA</button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-filter="SITE">Sites</button>
       <button type="button" class="tab" role="tab" aria-selected="false" data-filter="MP4">Video</button>
     </div>
 
@@ -912,6 +917,7 @@ main {
   <div class="lightbox-count" id="lightboxCount"></div>
 </div>
 
+<!--__INLINE_SITES__-->
 <script>
 const ITEMS = [
   {
@@ -919,7 +925,7 @@ const ITEMS = [
     name: "DCA Portal",
     subtitle: "Study Notes & MCQ Practice · Education",
     filterKey: "APK",
-    icon: "/assets/images/real_dca.png",
+    icon: "/assets/images/thumbs/dca.jpg",
     iconClass: "icon-dca-real",
     fallback: "DC",
     color: "#1d4ed8",
@@ -942,15 +948,15 @@ const ITEMS = [
     name: "Pikashow",
     subtitle: "Movies, Series & Live TV · Streaming",
     filterKey: "APK",
-    icon: "/assets/images/real_pikashow_fire.png",
+    icon: "/assets/images/thumbs/pikashow.jpg",
     iconClass: "icon-pikashow-real",
     fallback: "PK",
     color: "#3d3e42",
     actionLabel: "Download Pikashow",
     url: "https://github.com/Akhil80git/TurboHub/releases/download/1/pikashow_latest_v94.1.apk",
     shots: [
-      { type: "img", src: "/assets/images/shots/pika_54.png", alt: "Pikashow APK splash screen" },
-      { type: "img", src: "/assets/images/shots/pika_lg.jpg", alt: "Pikashow APK dubbed movies banner" }
+      { type: "img", src: "/assets/images/shots/pika_54_opt.jpg", alt: "Pikashow APK splash screen" },
+      { type: "img", src: "/assets/images/shots/pika_lg_opt.jpg", alt: "Pikashow APK dubbed movies banner" }
     ]
   },
   {
@@ -958,7 +964,7 @@ const ITEMS = [
     name: "BlinkQR",
     subtitle: "Instant QR Scanner & Maker · Utility",
     filterKey: "APK",
-    icon: "/assets/images/real_blinkqr_512.png",
+    icon: "/assets/images/thumbs/blinkqr.jpg",
     iconClass: "icon-blinkqr-real",
     fallback: "BQ",
     color: "#0a0a12",
@@ -981,7 +987,7 @@ const ITEMS = [
     name: "P2P Chat",
     subtitle: "Direct Peer Chat & Calls · Social",
     filterKey: "APK",
-    icon: "/assets/images/icon_p2p_chat_1798184547078.jpg",
+    icon: "/assets/images/thumbs/p2p_chat.jpg",
     fallback: "P2",
     color: "#01875f",
     actionLabel: "Download P2P Chat",
@@ -1003,7 +1009,7 @@ const ITEMS = [
     name: "P2PChat",
     subtitle: "Direct Peer Chat & Calls · PWA",
     filterKey: "PWA",
-    icon: "/assets/images/real_p2pchat_pwa.png",
+    icon: "/assets/images/thumbs/p2pchat.jpg",
     iconClass: "icon-blinkqr-real",
     fallback: "PC",
     color: "#07070a",
@@ -1015,7 +1021,7 @@ const ITEMS = [
     name: "Sheryians",
     subtitle: "Learn Coding & Development · Educational",
     filterKey: "PWA",
-    icon: "/assets/images/real_sheryians.jpg",
+    icon: "/assets/images/thumbs/sheryians.jpg",
     iconClass: "icon-sheryians-real",
     fallback: "SC",
     color: "#000000",
@@ -1027,7 +1033,7 @@ const ITEMS = [
     name: "P2P Web App",
     subtitle: "Web App Source Package · ZIP",
     filterKey: "PWA",
-    icon: "/assets/images/icon_p2p_pwa_1798184547185.jpg",
+    icon: "/assets/images/thumbs/p2p_pwa.jpg",
     fallback: "PW",
     color: "#334155",
     actionLabel: "Download ZIP",
@@ -1048,7 +1054,7 @@ const ITEMS = [
     name: "Demo Video",
     subtitle: "Preview Clip · MP4 Video",
     filterKey: "MP4",
-    icon: "/assets/images/poster_turbohub_video_1798184549175.jpg",
+    icon: "/assets/images/thumbs/video.jpg",
     fallback: "▶",
     color: "#0f172a",
     isVideo: true,
@@ -1099,6 +1105,12 @@ function showLightbox(idx) {
   lightboxPrev.style.display = activeShots.length > 1 ? "grid" : "none";
   lightboxNext.style.display = activeShots.length > 1 ? "grid" : "none";
   lightbox.classList.add("open");
+  if (activeShots.length > 1) {
+    const next = activeShots[(activeShotIdx + 1) % activeShots.length];
+    const prev = activeShots[(activeShotIdx - 1 + activeShots.length) % activeShots.length];
+    if (next && next.src) { const p = new Image(); p.src = next.src; }
+    if (prev && prev.src) { const p = new Image(); p.src = prev.src; }
+  }
 }
 
 function closeLightbox() {
@@ -1179,6 +1191,7 @@ function buildMiniShot(shot) {
 function renderShots(item) {
   detailShotsStrip.innerHTML = "";
   activeShots = (item.shots || []).filter(s => s.type === "img");
+  const frag = document.createDocumentFragment();
   let imgIdx = 0;
   (item.shots || []).forEach(shot => {
     if (shot.type === "img") {
@@ -1190,14 +1203,21 @@ function renderShots(item) {
       const img = document.createElement("img");
       img.src = shot.src;
       img.alt = shot.alt;
+      img.decoding = "async";
+      if (idx < 2) {
+        img.fetchPriority = "high";
+      } else {
+        img.loading = "lazy";
+      }
       img.setAttribute("referrerpolicy", "no-referrer");
       btn.appendChild(img);
       btn.addEventListener("click", () => showLightbox(idx));
-      detailShotsStrip.appendChild(btn);
+      frag.appendChild(btn);
     } else {
-      detailShotsStrip.appendChild(buildMiniShot(shot));
+      frag.appendChild(buildMiniShot(shot));
     }
   });
+  detailShotsStrip.appendChild(frag);
 }
 
 function renderSuggestions(container, currentId) {
@@ -1220,6 +1240,8 @@ function renderSuggestions(container, currentId) {
     const img = document.createElement("img");
     img.src = other.icon;
     img.alt = other.name;
+    img.loading = "lazy";
+    img.decoding = "async";
     img.setAttribute("referrerpolicy", "no-referrer");
     img.addEventListener("error", () => iconBox.classList.add("failed"));
 
@@ -1286,8 +1308,9 @@ function render() {
 
   grid.innerHTML = "";
   empty.style.display = list.length ? "none" : "block";
+  const frag = document.createDocumentFragment();
 
-  list.forEach(item => {
+  list.forEach((item, idx) => {
     const tile = item.isPwa
       ? document.createElement("a")
       : document.createElement("button");
@@ -1306,6 +1329,12 @@ function render() {
     const img = document.createElement("img");
     img.src = item.icon;
     img.alt = item.name;
+    img.decoding = "async";
+    if (idx < 8) {
+      img.fetchPriority = "high";
+    } else {
+      img.loading = "lazy";
+    }
     img.setAttribute("referrerpolicy", "no-referrer");
     img.addEventListener("error", () => iconBox.classList.add("failed"));
 
@@ -1331,8 +1360,9 @@ function render() {
     name.textContent = item.name;
 
     tile.append(iconBox, name);
-    grid.appendChild(tile);
+    frag.appendChild(tile);
   });
+  grid.appendChild(frag);
 }
 
 tabs.forEach(tab => {
@@ -1373,17 +1403,58 @@ document.addEventListener("keydown", e => {
   }
 });
 
-render();
+function mergeSites(list) {
+  if (!Array.isArray(list) || !list.length) return;
+  const existingIds = new Set(ITEMS.map(x => x.id));
+  for (const s of list) {
+    if (!s || !s.id || existingIds.has(s.id)) continue;
+    if (s.url === "https://p2pchat-lake.vercel.app/" || s.url === "https://sheryians.com/") continue;
+    const letters = (s.name || "AP").replace(/[^a-zA-Z0-9]/g, "").slice(0, 2).toUpperCase() || "AP";
+    const shotList = Array.isArray(s.shots) && s.shots.length ? s.shots : (s.shot ? [s.shot] : []);
+    ITEMS.push({
+      id: s.id,
+      name: s.name,
+      subtitle: s.subtitle || "Web App",
+      filterKey: s.hasPwa ? "PWA" : "SITE",
+      icon: s.icon || shotList[0] || "",
+      iconClass: s.icon ? "" : "icon-site-shot",
+      fallback: letters,
+      color: s.color || "#0f172a",
+      isPwa: Boolean(s.hasPwa),
+      actionLabel: "Open " + s.name,
+      url: s.hasPwa ? "/pwa/" + s.id + "/" : s.url,
+      shots: shotList.map((src, i) => ({ type: "img", src, alt: s.name + " screenshot " + (i + 1) }))
+    });
+  }
+}
 
-const initialOpenId = new URLSearchParams(window.location.search).get("open");
-if (initialOpenId) {
-  const targetItem = ITEMS.find(item => item.id === initialOpenId && !item.isPwa);
-  if (targetItem) {
-    openDetail(targetItem);
+function maybeOpenFromQuery() {
+  const openId = new URLSearchParams(window.location.search).get("open");
+  if (!openId || detailView.classList.contains("open")) return;
+  const target = ITEMS.find(item => item.id === openId && !item.isPwa);
+  if (target) {
+    openDetail(target);
     if (window.history && window.history.replaceState) {
       window.history.replaceState({}, "", window.location.pathname);
     }
   }
+}
+
+if (Array.isArray(window.__INITIAL_SITES__)) {
+  mergeSites(window.__INITIAL_SITES__);
+  render();
+  maybeOpenFromQuery();
+} else {
+  render();
+  maybeOpenFromQuery();
+  fetch("/api/sites")
+    .then(r => (r.ok ? r.json() : []))
+    .then(list => {
+      mergeSites(list);
+      render();
+      maybeOpenFromQuery();
+    })
+    .catch(() => {});
 }
 </script>
 </body>

@@ -1,9 +1,11 @@
 import express from 'express';
+import fsSync from 'fs';
 import fs from 'fs/promises';
 import JSZip from 'jszip';
 import path from 'path';
 import { Readable } from 'stream';
 import { fileURLToPath } from 'url';
+import zlib from 'zlib';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -76,35 +78,35 @@ const SUGGESTION_APPS = [
   {
     id: 'dca-portal',
     name: 'DCA Portal',
-    icon: '/assets/images/real_dca.png',
+    icon: '/assets/images/thumbs/dca.jpg',
     iconClass: 'icon-dca-real',
     href: '/?open=dca-portal',
   },
   {
     id: 'pikashow',
     name: 'Pikashow',
-    icon: '/assets/images/real_pikashow_fire.png',
+    icon: '/assets/images/thumbs/pikashow.jpg',
     iconClass: 'icon-pikashow-real',
     href: '/?open=pikashow',
   },
   {
     id: 'blinkqr',
     name: 'BlinkQR',
-    icon: '/assets/images/real_blinkqr_512.png',
+    icon: '/assets/images/thumbs/blinkqr.jpg',
     iconClass: 'icon-blinkqr-real',
     href: '/?open=blinkqr',
   },
   {
     id: 'p2pchat',
     name: 'P2PChat',
-    icon: '/assets/images/real_p2pchat_pwa.png',
+    icon: '/assets/images/thumbs/p2pchat.jpg',
     iconClass: 'icon-blinkqr-real',
     href: '/pwa/p2pchat/',
   },
   {
     id: 'sheryians',
     name: 'Sheryians',
-    icon: '/assets/images/real_sheryians.jpg',
+    icon: '/assets/images/thumbs/sheryians.jpg',
     iconClass: 'icon-sheryians-real',
     href: '/pwa/sheryians/',
   },
@@ -119,11 +121,90 @@ function escapeHtml(str) {
     .replace(/'/g, '&#39;');
 }
 
-// Serve generated & extracted visual assets without exposing server/config files
+// Load pre-verified catalog of live user-provided sites & PWAs (strict allowlist)
+let EXTRA_SITES = [];
+try {
+  const raw = fsSync.readFileSync(path.join(__dirname, 'src', 'data', 'sites.json'), 'utf8');
+  const parsed = JSON.parse(raw);
+  if (Array.isArray(parsed)) EXTRA_SITES = parsed;
+} catch {
+  EXTRA_SITES = [];
+}
+
+const EXTRA_SITES_BY_ID = Object.create(null);
+for (const s of EXTRA_SITES) {
+  if (!s || !s.id || PWA_APPS[s.id]) continue;
+  const shotList = Array.isArray(s.shots) && s.shots.length ? s.shots : s.shot ? [s.shot] : [];
+  const iconSrc = s.icon || shotList[0] || '/assets/images/thumbs/p2pchat.jpg';
+  EXTRA_SITES_BY_ID[s.id] = {
+    id: s.id,
+    name: s.fullName || s.name,
+    shortName: s.name,
+    subtitle: s.subtitle || 'Web App',
+    description: s.desc || s.fullName || s.name,
+    url: s.url,
+    iconSrc,
+    iconMime: iconSrc.endsWith('.png') ? 'image/png' : iconSrc.endsWith('.svg') ? 'image/svg+xml' : 'image/jpeg',
+    iconSize: s.icon ? '512x512' : '390x844',
+    themeColor: s.themeColor || s.color || '#01875f',
+    bgColor: s.color || '#0f172a',
+    frameBlocked: Boolean(s.frameBlocked),
+    screenshots: shotList.map((src, i) => ({ type: 'img', src, alt: `${s.name} screenshot ${i + 1}` })),
+  };
+}
+
+// Pre-serialized + pre-gzipped site catalog & home HTML for instant 0-round-trip boot
+const SITES_JSON_STR = JSON.stringify(EXTRA_SITES);
+const SITES_JSON_BUF = Buffer.from(SITES_JSON_STR, 'utf8');
+const SITES_JSON_GZ = zlib.gzipSync(SITES_JSON_BUF, { level: 6 });
+const SAFE_INLINE_SITES = SITES_JSON_STR.replace(/</g, '\\u003c');
+
+let HOME_HTML_BUF = null;
+let HOME_HTML_GZ = null;
+try {
+  const rawHome = fsSync.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+  const inlined = rawHome.replace(
+    '<!--__INLINE_SITES__-->',
+    `<script>window.__INITIAL_SITES__=${SAFE_INLINE_SITES};</script>`
+  );
+  HOME_HTML_BUF = Buffer.from(inlined, 'utf8');
+  HOME_HTML_GZ = zlib.gzipSync(HOME_HTML_BUF, { level: 6 });
+} catch {
+  HOME_HTML_BUF = null;
+  HOME_HTML_GZ = null;
+}
+
+function sendCompressed(req, res, contentType, rawBuf, gzBuf, cacheControl) {
+  res.setHeader('Content-Type', contentType);
+  res.setHeader('Vary', 'Accept-Encoding');
+  if (cacheControl) res.setHeader('Cache-Control', cacheControl);
+  const accept = req.headers['accept-encoding'] || '';
+  if (gzBuf && /\bgzip\b/i.test(accept)) {
+    res.setHeader('Content-Encoding', 'gzip');
+    res.setHeader('Content-Length', String(gzBuf.length));
+    return res.send(gzBuf);
+  }
+  res.setHeader('Content-Length', String(rawBuf.length));
+  return res.send(rawBuf);
+}
+
+function getPwaItem(id) {
+  if (Object.prototype.hasOwnProperty.call(PWA_APPS, id)) return PWA_APPS[id];
+  if (Object.prototype.hasOwnProperty.call(EXTRA_SITES_BY_ID, id)) return EXTRA_SITES_BY_ID[id];
+  return null;
+}
+
+// Read-only allowlisted site catalog for home grid (pre-gzipped)
+app.get('/api/sites', (req, res) => {
+  return sendCompressed(req, res, 'application/json; charset=utf-8', SITES_JSON_BUF, SITES_JSON_GZ, 'public, max-age=3600');
+});
+
+// Serve generated & extracted visual assets with aggressive browser caching
 app.use(
   '/assets/images',
   express.static(IMAGES_DIR, {
-    maxAge: '7d',
+    maxAge: '30d',
+    etag: true,
     dotfiles: 'deny',
   })
 );
@@ -148,10 +229,11 @@ self.addEventListener('fetch', (e) => {
 
 // Real W3C Web App Manifest for each TurboHub-wrapped PWA
 app.get('/pwa/:id/manifest.webmanifest', (req, res) => {
-  const item = PWA_APPS[req.params.id];
+  const item = getPwaItem(req.params.id);
   if (!item) {
     return res.status(404).json({ error: 'App not found' });
   }
+  const iconHref = item.iconFile ? `/assets/images/${item.iconFile}` : item.iconSrc;
   res.setHeader('Content-Type', 'application/manifest+json; charset=utf-8');
   res.json({
     id: `/pwa/${item.id}/`,
@@ -165,13 +247,13 @@ app.get('/pwa/:id/manifest.webmanifest', (req, res) => {
     theme_color: item.themeColor,
     icons: [
       {
-        src: `/assets/images/${item.iconFile}`,
+        src: iconHref,
         sizes: item.iconSize,
         type: item.iconMime,
         purpose: 'any',
       },
       {
-        src: `/assets/images/${item.iconFile}`,
+        src: iconHref,
         sizes: item.iconSize,
         type: item.iconMime,
         purpose: 'maskable',
@@ -183,7 +265,7 @@ app.get('/pwa/:id/manifest.webmanifest', (req, res) => {
 // Standalone installable PWA installer & launcher hosted right on TurboHub
 // Does NOT open the external website during install — only loads full-screen once installed (standalone mode) or explicitly launched.
 app.get(['/pwa/:id', '/pwa/:id/'], (req, res) => {
-  const item = PWA_APPS[req.params.id];
+  const item = getPwaItem(req.params.id);
   if (!item) {
     return res.status(404).send('App not found');
   }
@@ -192,14 +274,16 @@ app.get(['/pwa/:id', '/pwa/:id/'], (req, res) => {
   const safeShort = escapeHtml(item.shortName);
   const safeSub = escapeHtml(item.subtitle || '');
   const safeDesc = escapeHtml(item.description);
-  const safeIcon = `/assets/images/${item.iconFile}`;
+  const safeIcon = escapeHtml(item.iconFile ? `/assets/images/${item.iconFile}` : item.iconSrc);
+  const safeSiteUrl = escapeHtml(item.url);
 
   const shotsHtml = (item.screenshots || [])
-    .map((s) => {
+    .map((s, idx) => {
       if (s.type === 'img') {
+        const loadAttrs = idx < 2 ? 'decoding="async" fetchpriority="high"' : 'loading="lazy" decoding="async"';
         return (
           `<button type="button" class="shot-card" data-zoom="${escapeHtml(s.src)}" data-alt="${escapeHtml(s.alt)}" aria-label="Preview ${escapeHtml(s.alt)}">` +
-          `<img src="${escapeHtml(s.src)}" alt="${escapeHtml(s.alt)}" referrerpolicy="no-referrer">` +
+          `<img src="${escapeHtml(s.src)}" alt="${escapeHtml(s.alt)}" ${loadAttrs} referrerpolicy="no-referrer">` +
           `</button>`
         );
       }
@@ -236,7 +320,7 @@ app.get(['/pwa/:id', '/pwa/:id/'], (req, res) => {
     .map(
       (s) =>
         `<a class="suggest-item" href="${escapeHtml(s.href)}">` +
-        `<div class="suggest-icon ${escapeHtml(s.iconClass)}"><img src="${escapeHtml(s.icon)}" alt="${escapeHtml(s.name)}" referrerpolicy="no-referrer"></div>` +
+        `<div class="suggest-icon ${escapeHtml(s.iconClass)}"><img src="${escapeHtml(s.icon)}" alt="${escapeHtml(s.name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>` +
         `<span class="suggest-name">${escapeHtml(s.name)}</span>` +
         `</a>`
     )
@@ -627,8 +711,10 @@ app.get(['/pwa/:id', '/pwa/:id/'], (req, res) => {
       </div>
     </div>
     <div class="btn-row">
-      <button type="button" class="btn btn-primary" id="installBtn">Install ${safeShort}</button>
-      <button type="button" class="btn" id="openAppBtn" style="display:none;">Open ${safeShort}</button>
+      ${item.frameBlocked
+        ? `<a href="${safeSiteUrl}" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Open ${safeShort}</a>`
+        : `<button type="button" class="btn btn-primary" id="installBtn">Install ${safeShort}</button><button type="button" class="btn" id="openAppBtn" style="display:none;">Open ${safeShort}</button>`
+      }
     </div>
     <div class="status-box" id="statusBox" role="status" aria-live="polite"></div>
 
@@ -684,6 +770,12 @@ app.get(['/pwa/:id', '/pwa/:id/'], (req, res) => {
     lightboxPrev.style.display = zoomCards.length > 1 ? 'grid' : 'none';
     lightboxNext.style.display = zoomCards.length > 1 ? 'grid' : 'none';
     lightbox.classList.add('open');
+    if (zoomCards.length > 1) {
+      const nextSrc = zoomCards[(zoomIndex + 1) % zoomCards.length].getAttribute('data-zoom');
+      const prevSrc = zoomCards[(zoomIndex - 1 + zoomCards.length) % zoomCards.length].getAttribute('data-zoom');
+      if (nextSrc) { const p = new Image(); p.src = nextSrc; }
+      if (prevSrc) { const p = new Image(); p.src = prevSrc; }
+    }
   }
 
   zoomCards.forEach((card, i) => {
@@ -733,6 +825,7 @@ app.get(['/pwa/:id', '/pwa/:id/'], (req, res) => {
   }
 
   window.addEventListener('beforeinstallprompt', (e) => {
+    if (!installBtn) return;
     e.preventDefault();
     deferredPrompt = e;
     installBtn.disabled = false;
@@ -749,9 +842,11 @@ app.get(['/pwa/:id', '/pwa/:id/'], (req, res) => {
       autoPrompted = true;
       deferredPrompt.prompt().then(() => deferredPrompt.userChoice).then((result) => {
         if (result.outcome === 'accepted') {
-          installBtn.textContent = 'Installed';
-          installBtn.disabled = true;
-          openAppBtn.style.display = 'inline-flex';
+          if (installBtn) {
+            installBtn.textContent = 'Installed';
+            installBtn.disabled = true;
+          }
+          if (openAppBtn) openAppBtn.style.display = 'inline-flex';
           showStatus(APP_SHORT + ' installed — open it anytime from your home screen.', true);
         }
         deferredPrompt = null;
@@ -761,35 +856,41 @@ app.get(['/pwa/:id', '/pwa/:id/'], (req, res) => {
 
   window.addEventListener('appinstalled', () => {
     deferredPrompt = null;
-    installBtn.textContent = 'Installed';
-    installBtn.disabled = true;
-    openAppBtn.style.display = 'inline-flex';
+    if (installBtn) {
+      installBtn.textContent = 'Installed';
+      installBtn.disabled = true;
+    }
+    if (openAppBtn) openAppBtn.style.display = 'inline-flex';
     showStatus(APP_SHORT + ' is now installed on your home screen / apps menu.', true);
   });
 
-  installBtn.addEventListener('click', async () => {
-    if (deferredPrompt) {
-      deferredPrompt.prompt();
-      const result = await deferredPrompt.userChoice;
-      if (result.outcome === 'accepted') {
-        installBtn.textContent = 'Installed';
-        installBtn.disabled = true;
-        openAppBtn.style.display = 'inline-flex';
-        showStatus(APP_SHORT + ' installed — open it anytime from your home screen.', true);
+  if (installBtn) {
+    installBtn.addEventListener('click', async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const result = await deferredPrompt.userChoice;
+        if (result.outcome === 'accepted') {
+          installBtn.textContent = 'Installed';
+          installBtn.disabled = true;
+          if (openAppBtn) openAppBtn.style.display = 'inline-flex';
+          showStatus(APP_SHORT + ' installed — open it anytime from your home screen.', true);
+        } else {
+          showStatus('Install cancelled. Tap Install again whenever you are ready.');
+        }
+        deferredPrompt = null;
       } else {
-        showStatus('Install cancelled. Tap Install again whenever you are ready.');
+        showStatus('In your browser menu (⋮ or Share), tap "Install app" or "Add to Home screen" to install ' + APP_SHORT + ' directly on this device.');
       }
-      deferredPrompt = null;
-    } else {
-      showStatus('In your browser menu (⋮ or Share), tap "Install app" or "Add to Home screen" to install ' + APP_SHORT + ' directly on this device.');
-    }
-  });
+    });
+  }
 
-  openAppBtn.addEventListener('click', () => {
-    mountAppIframe();
-    installerView.style.display = 'none';
-    appShell.classList.add('active');
-  });
+  if (openAppBtn) {
+    openAppBtn.addEventListener('click', () => {
+      mountAppIframe();
+      installerView.style.display = 'none';
+      appShell.classList.add('active');
+    });
+  }
 </script>
 </body>
 </html>`);
@@ -946,13 +1047,18 @@ app.get('/api/video/demo', async (req, res) => {
   }
 });
 
-app.get('/', (_req, res) => {
-  res.sendFile(path.join(__dirname, 'index.html'));
-});
+function serveHome(req, res) {
+  if (HOME_HTML_BUF) {
+    return sendCompressed(req, res, 'text/html; charset=utf-8', HOME_HTML_BUF, HOME_HTML_GZ, 'public, max-age=60');
+  }
+  return res.sendFile(path.join(__dirname, 'index.html'));
+}
+
+app.get('/', serveHome);
 
 app.use((req, res) => {
   if (req.method === 'GET' && !req.path.includes('.')) {
-    return res.sendFile(path.join(__dirname, 'index.html'));
+    return serveHome(req, res);
   }
   res.status(404).send('Not found');
 });
