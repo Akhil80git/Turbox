@@ -547,6 +547,38 @@ button, input {
   transform: scale(1.26);
 }
 
+.app-icon-frame.icon-dca-real {
+  background: #0f172a;
+}
+
+.app-icon-frame.icon-dca-real img {
+  transform: scale(1.36);
+}
+
+.app-icon-frame.icon-pikashow-real {
+  background: #3d3e42;
+}
+
+.app-icon-frame.icon-pikashow-real img {
+  transform: scale(1.26);
+}
+
+.app-icon-frame.icon-blinkqr-real {
+  background: #0a0a12;
+}
+
+.app-icon-frame.icon-blinkqr-real img {
+  transform: scale(1.04);
+}
+
+.app-icon-frame.icon-sheryians-real {
+  background: #000000;
+}
+
+.app-icon-frame.icon-sheryians-real img {
+  transform: scale(1.0);
+}
+
 .app-icon-frame.is-video {
   width: 92px;
   height: 72px;
@@ -1165,7 +1197,7 @@ button, input {
             <button type="button" class="filter-tab" role="tab" aria-selected="false" data-filter="MP4">Videos</button>
             <button type="button" class="filter-tab" role="tab" aria-selected="false" data-filter="PWA">Web Apps</button>
           </div>
-          <span class="result-count" id="resultCount">6 items</span>
+          <span class="result-count" id="resultCount">8 items</span>
         </div>
       </div>
 
@@ -1296,16 +1328,16 @@ button, input {
 const CATALOG = [
   {
     id: "dca-app",
-    name: "DCA App",
+    name: "DCA Master Study Portal",
     type: "APK",
     filterKey: "APK",
     size: "159 KB",
-    release: "Tag 56",
-    description: "Lightweight Android application package hosted directly on TurboHub GitHub Releases.",
-    icon: "/assets/images/icon_dca_app_1798184545855.jpg",
+    release: "v1",
+    description: "Official DCA Portal study app (org.chromium.webapk.a2cbd6ec5d318007a_v2) with direct APK download.",
+    icon: "/assets/images/real_dca.png",
+    iconClass: "icon-dca-real",
     fallbackText: "DC",
     fallbackColor: "#1d4ed8",
-    zoomIcon: true,
     downloadLabel: "Download APK",
     guideTitle: "How to install on Android",
     guideBody: "Download the APK file, tap it from your notifications or file manager, and allow installation from your browser if prompted.",
@@ -1317,15 +1349,15 @@ const CATALOG = [
     type: "APK",
     filterKey: "APK",
     size: "20.4 MB",
-    release: "v94.1",
-    description: "Latest Pikashow Android APK package ready for direct download from TurboHub releases.",
-    icon: "/assets/images/icon_pikashow_1798184546023.jpg",
+    release: "v10.8.2",
+    description: "Pikashow Android app (com.offshore.pikachu, build 83) ready for direct APK download.",
+    icon: "/assets/images/real_pikashow_fire.png",
+    iconClass: "icon-pikashow-real",
     fallbackText: "PK",
-    fallbackColor: "#1f2937",
-    zoomIcon: false,
+    fallbackColor: "#3d3e42",
     downloadLabel: "Download APK",
     guideTitle: "How to install on Android",
-    guideBody: "Download the v94.1 APK package, open it once finished, and confirm installation in Android settings if asked.",
+    guideBody: "Download the APK package, open it once finished, and confirm installation in Android settings if asked.",
     downloadUrl: "https://github.com/Akhil80git/TurboHub/releases/download/1/pikashow_latest_v94.1.apk"
   },
   {
@@ -1386,17 +1418,52 @@ const CATALOG = [
     type: "APK",
     filterKey: "APK",
     size: "4.8 MB",
-    release: "Latest",
-    description: "Fast QR-based communication Android app available via the latest release.",
-    icon: "/assets/images/icon_blinkqr_1798195319633.jpg",
+    release: "v1.0",
+    description: "Fast QR-based communication Android app (com.blinkqr.app) available via the latest release.",
+    icon: "/assets/images/real_blinkqr_512.png",
+    iconClass: "icon-blinkqr-real",
     fallbackText: "BQ",
-    fallbackColor: "#4338ca",
-    zoomIcon: false,
-    softZoomIcon: true,
+    fallbackColor: "#0a0a12",
     downloadLabel: "Download APK",
     guideTitle: "How to install on Android",
     guideBody: "Download BlinkQR.apk from the latest GitHub release, tap the file when ready, and allow installation from your browser if prompted.",
     downloadUrl: "https://github.com/Akhil80git/hellox/releases/latest/download/BlinkQR.apk"
+  },
+  {
+    id: "p2pchat-pwa",
+    name: "P2PChat",
+    type: "PWA",
+    filterKey: "PWA",
+    size: "Live Web App",
+    release: "Installable",
+    description: "Instant peer-to-peer WebRTC chat and HD calls opened directly by scanning a QR code or username.",
+    icon: "/assets/images/real_p2pchat_pwa.png",
+    iconClass: "icon-blinkqr-real",
+    fallbackText: "PC",
+    fallbackColor: "#07070a",
+    isExternal: true,
+    downloadLabel: "Open PWA",
+    guideTitle: "How to install as an app",
+    guideBody: "Open P2PChat in Chrome, Edge, or Safari, then tap Install app (or Add to Home Screen) to launch it standalone from its web manifest.",
+    downloadUrl: "https://p2pchat-lake.vercel.app/"
+  },
+  {
+    id: "sheryians",
+    name: "Sheryians Coding School",
+    type: "Web App",
+    filterKey: "PWA",
+    size: "Live Site",
+    release: "Web",
+    description: "Learn coding with Sheryians Coding School. Explore web development, data science, and job-ready programs in India.",
+    icon: "/assets/images/real_sheryians.jpg",
+    iconClass: "icon-sheryians-real",
+    fallbackText: "SC",
+    fallbackColor: "#000000",
+    isExternal: true,
+    downloadLabel: "Open Site",
+    guideTitle: "Quick access on mobile",
+    guideBody: "Open sheryians.com in your browser and choose Add to Home Screen from the browser menu for fast one-tap access.",
+    downloadUrl: "https://sheryians.com/"
   }
 ];
 
@@ -1461,6 +1528,21 @@ function createPlayIcon() {
   return svg;
 }
 
+function createExternalLinkIcon() {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("width", "15");
+  svg.setAttribute("height", "15");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-width", "2.2");
+  svg.setAttribute("stroke-linecap", "round");
+  svg.setAttribute("stroke-linejoin", "round");
+  svg.setAttribute("aria-hidden", "true");
+  svg.innerHTML = '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>';
+  return svg;
+}
+
 function getFilteredItems() {
   const q = state.query.trim().toLowerCase();
   return CATALOG.filter(item => {
@@ -1505,7 +1587,7 @@ function renderCatalog() {
     });
 
     const iconWrap = document.createElement("div");
-    iconWrap.className = "app-icon-frame" + (item.isVideo ? " is-video" : "") + (item.zoomIcon ? " icon-zoom" : "") + (item.softZoomIcon ? " icon-zoom-soft" : "");
+    iconWrap.className = "app-icon-frame" + (item.isVideo ? " is-video" : "") + (item.iconClass ? " " + item.iconClass : "") + (item.zoomIcon ? " icon-zoom" : "") + (item.softZoomIcon ? " icon-zoom-soft" : "");
 
     const img = document.createElement("img");
     img.src = item.icon;
@@ -1561,10 +1643,12 @@ function renderCatalog() {
     const downloadLink = document.createElement("a");
     downloadLink.className = "btn-primary";
     downloadLink.href = item.downloadUrl;
-    downloadLink.setAttribute("download", "");
+    if (!item.isExternal) {
+      downloadLink.setAttribute("download", "");
+    }
     downloadLink.setAttribute("target", "_blank");
     downloadLink.setAttribute("rel", "noopener noreferrer");
-    downloadLink.appendChild(createDownloadIcon());
+    downloadLink.appendChild(item.isExternal ? createExternalLinkIcon() : createDownloadIcon());
     const dlText = document.createElement("span");
     dlText.textContent = item.downloadLabel;
     downloadLink.appendChild(dlText);
@@ -1599,7 +1683,7 @@ function setFilter(nextFilter) {
 
 function openModal(item) {
   activeModalItem = item;
-  modalIconWrap.className = "app-icon-frame" + (item.isVideo ? " is-video" : "") + (item.zoomIcon ? " icon-zoom" : "") + (item.softZoomIcon ? " icon-zoom-soft" : "");
+  modalIconWrap.className = "app-icon-frame" + (item.isVideo ? " is-video" : "") + (item.iconClass ? " " + item.iconClass : "") + (item.zoomIcon ? " icon-zoom" : "") + (item.softZoomIcon ? " icon-zoom-soft" : "");
   modalIconImg.src = item.icon;
   modalIconImg.alt = `${item.name} icon`;
   modalIconImg.onerror = () => modalIconWrap.classList.add("failed");
@@ -1616,6 +1700,11 @@ function openModal(item) {
   modalGuideBody.textContent = item.guideBody;
   modalDownloadBtn.href = item.downloadUrl;
   modalDownloadBtn.textContent = item.downloadLabel;
+  if (item.isExternal) {
+    modalDownloadBtn.removeAttribute("download");
+  } else {
+    modalDownloadBtn.setAttribute("download", "");
+  }
   modalCopyBtn.textContent = "Copy Link";
 
   if (item.isVideo) {
