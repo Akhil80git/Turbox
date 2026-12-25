@@ -543,6 +543,10 @@ button, input {
   transform: scale(1.42);
 }
 
+.app-icon-frame.icon-zoom-soft img {
+  transform: scale(1.26);
+}
+
 .app-icon-frame.is-video {
   width: 92px;
   height: 72px;
@@ -1161,7 +1165,7 @@ button, input {
             <button type="button" class="filter-tab" role="tab" aria-selected="false" data-filter="MP4">Videos</button>
             <button type="button" class="filter-tab" role="tab" aria-selected="false" data-filter="PWA">Web Apps</button>
           </div>
-          <span class="result-count" id="resultCount">5 items</span>
+          <span class="result-count" id="resultCount">6 items</span>
         </div>
       </div>
 
@@ -1375,6 +1379,24 @@ const CATALOG = [
     guideTitle: "How to run the PWA source",
     guideBody: "Download and extract the ZIP archive, then open or host the extracted web files locally or on any static web server.",
     downloadUrl: "https://github.com/Akhil80git/TurboHub/releases/download/1.00/Source%20code%20(zip)"
+  },
+  {
+    id: "blinkqr",
+    name: "BlinkQR",
+    type: "APK",
+    filterKey: "APK",
+    size: "Android APK",
+    release: "Latest",
+    description: "Fast QR-based communication Android app available via TurboHub latest release.",
+    icon: "/assets/images/icon_blinkqr_1798195319633.jpg",
+    fallbackText: "BQ",
+    fallbackColor: "#4338ca",
+    zoomIcon: false,
+    softZoomIcon: true,
+    downloadLabel: "Download APK",
+    guideTitle: "How to install on Android",
+    guideBody: "Download BlinkQR.apk from the latest GitHub release, tap the file when ready, and allow installation from your browser if prompted.",
+    downloadUrl: "https://github.com/Akhil80git/TurboHub/releases/latest/download/BlinkQR.apk"
   }
 ];
 
@@ -1483,7 +1505,7 @@ function renderCatalog() {
     });
 
     const iconWrap = document.createElement("div");
-    iconWrap.className = "app-icon-frame" + (item.isVideo ? " is-video" : "") + (item.zoomIcon ? " icon-zoom" : "");
+    iconWrap.className = "app-icon-frame" + (item.isVideo ? " is-video" : "") + (item.zoomIcon ? " icon-zoom" : "") + (item.softZoomIcon ? " icon-zoom-soft" : "");
 
     const img = document.createElement("img");
     img.src = item.icon;
@@ -1577,7 +1599,7 @@ function setFilter(nextFilter) {
 
 function openModal(item) {
   activeModalItem = item;
-  modalIconWrap.className = "app-icon-frame" + (item.isVideo ? " is-video" : "") + (item.zoomIcon ? " icon-zoom" : "");
+  modalIconWrap.className = "app-icon-frame" + (item.isVideo ? " is-video" : "") + (item.zoomIcon ? " icon-zoom" : "") + (item.softZoomIcon ? " icon-zoom-soft" : "");
   modalIconImg.src = item.icon;
   modalIconImg.alt = `${item.name} icon`;
   modalIconImg.onerror = () => modalIconWrap.classList.add("failed");
