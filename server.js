@@ -293,13 +293,13 @@ app.get(['/pwa/:id', '/pwa/:id/'], (req, res) => {
       <img src="${safeIcon}" alt="${safeName} icon" class="icon">
       <div>
         <h1 class="title">${safeName}</h1>
-        <p class="meta">PWA · Standalone App · Ready to Install</p>
+        <p class="meta">PWA · Installable App</p>
       </div>
     </div>
     <p class="desc">${safeDesc}</p>
     <div class="btn-row">
-      <button type="button" class="btn btn-primary" id="installBtn">Install App</button>
-      <button type="button" class="btn" id="openAppBtn" style="display:none;">Open Installed App</button>
+      <button type="button" class="btn btn-primary" id="installBtn">Install ${safeShort}</button>
+      <button type="button" class="btn" id="openAppBtn" style="display:none;">Open App</button>
     </div>
     <div class="status-box" id="statusBox" role="status" aria-live="polite"></div>
   </section>
@@ -313,6 +313,7 @@ app.get(['/pwa/:id', '/pwa/:id/'], (req, res) => {
   const APP_SHORT = ${JSON.stringify(item.shortName)};
 
   let deferredPrompt = null;
+  let autoPrompted = false;
   const installBtn = document.getElementById('installBtn');
   const openAppBtn = document.getElementById('openAppBtn');
   const statusBox = document.getElementById('statusBox');
@@ -348,7 +349,26 @@ app.get(['/pwa/:id', '/pwa/:id/'], (req, res) => {
     deferredPrompt = e;
     installBtn.disabled = false;
     installBtn.textContent = 'Install ' + APP_SHORT;
-    showStatus('Ready — tap Install to add ' + APP_SHORT + ' directly to your device.', true);
+
+    // Trigger native install popup immediately when browser allows active gesture (skips the extra click)
+    const canAutoPrompt =
+      !autoPrompted &&
+      !isStandalone &&
+      navigator.userActivation &&
+      navigator.userActivation.isActive;
+
+    if (canAutoPrompt) {
+      autoPrompted = true;
+      deferredPrompt.prompt().then(() => deferredPrompt.userChoice).then((result) => {
+        if (result.outcome === 'accepted') {
+          installBtn.textContent = 'Installed';
+          installBtn.disabled = true;
+          openAppBtn.style.display = 'inline-flex';
+          showStatus(APP_SHORT + ' installed — open it anytime from your home screen.', true);
+        }
+        deferredPrompt = null;
+      }).catch(() => {});
+    }
   });
 
   window.addEventListener('appinstalled', () => {
