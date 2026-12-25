@@ -353,11 +353,11 @@ main {
 /* Compact App Install Sheet */
 .app-modal {
   width: 100%;
-  max-width: 280px;
+  max-width: 310px;
   background: #ffffff;
   border-radius: 18px;
   border: 1px solid var(--border);
-  padding: 22px 18px 18px;
+  padding: 22px 16px 16px;
   text-align: center;
   position: relative;
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.24);
@@ -452,6 +452,69 @@ main {
   height: 32px;
   padding: 0 16px;
   font-size: 12px;
+}
+
+/* Suggested Other Apps Strip */
+.suggest-wrap {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  text-align: left;
+}
+
+.video-modal .suggest-wrap {
+  margin-top: 0;
+  padding: 10px 12px 12px;
+  border-top: 1px solid var(--border);
+}
+
+.suggest-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.suggest-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.suggest-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 6px 2px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  cursor: pointer;
+  color: inherit;
+  text-decoration: none;
+  transition: background-color 130ms var(--ease);
+}
+
+.suggest-item:hover {
+  background: var(--surface);
+}
+
+.suggest-item .icon-box {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  margin: 0 auto 4px;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
+}
+
+.suggest-item .app-name {
+  font-size: 10px;
+  font-weight: 600;
+  width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* Minimal Footer */
@@ -575,6 +638,10 @@ main {
     </div>
     <h2 class="app-modal-title" id="appModalTitle"></h2>
     <a id="appModalAction" href="#" class="action-btn" download target="_blank" rel="noopener noreferrer">Download</a>
+    <div class="suggest-wrap">
+      <div class="suggest-label">More apps</div>
+      <div class="suggest-grid" id="appSuggestGrid"></div>
+    </div>
   </div>
 </div>
 
@@ -592,6 +659,10 @@ main {
     </div>
     <div class="video-modal-foot">
       <a href="https://github.com/Akhil80git/TurboHub/releases/download/788/Video.by._.the.explorer.__.DhTL-DIR5ue.mp4" class="action-btn" download target="_blank" rel="noopener noreferrer">Download</a>
+    </div>
+    <div class="suggest-wrap">
+      <div class="suggest-label">More apps</div>
+      <div class="suggest-grid" id="videoSuggestGrid"></div>
     </div>
   </div>
 </div>
@@ -704,6 +775,55 @@ const appModalAction = document.getElementById("appModalAction");
 const videoModal = document.getElementById("videoModal");
 const modalVideo = document.getElementById("modalVideo");
 const closeVideoBtn = document.getElementById("closeVideoBtn");
+const appSuggestGrid = document.getElementById("appSuggestGrid");
+const videoSuggestGrid = document.getElementById("videoSuggestGrid");
+
+function renderSuggestions(container, currentId) {
+  container.innerHTML = "";
+  ITEMS.filter(item => item.id !== currentId).slice(0, 4).forEach(other => {
+    const el = other.isPwa
+      ? document.createElement("a")
+      : document.createElement("button");
+    el.className = "suggest-item";
+    if (other.isPwa) {
+      el.href = other.url;
+    } else {
+      el.type = "button";
+      el.addEventListener("click", () => {
+        if (other.isVideo) {
+          closeAppModal();
+          openVideo();
+        } else {
+          closeVideo();
+          openAppModal(other);
+        }
+      });
+    }
+
+    const iconBox = document.createElement("div");
+    iconBox.className = "icon-box" + (other.iconClass ? " " + other.iconClass : "");
+
+    const img = document.createElement("img");
+    img.src = other.icon;
+    img.alt = other.name;
+    img.setAttribute("referrerpolicy", "no-referrer");
+    img.addEventListener("error", () => iconBox.classList.add("failed"));
+
+    const fallback = document.createElement("span");
+    fallback.className = "icon-fallback";
+    fallback.style.background = other.color;
+    fallback.textContent = other.fallback;
+
+    iconBox.append(img, fallback);
+
+    const name = document.createElement("span");
+    name.className = "app-name";
+    name.textContent = other.name;
+
+    el.append(iconBox, name);
+    container.appendChild(el);
+  });
+}
 
 function openAppModal(item) {
   appModalIconWrap.className = "icon-box" + (item.iconClass ? " " + item.iconClass : "");
@@ -715,6 +835,7 @@ function openAppModal(item) {
   appModalTitle.textContent = item.name;
   appModalAction.href = item.url;
   appModalAction.textContent = item.actionLabel || "Download";
+  renderSuggestions(appSuggestGrid, item.id);
   appModal.classList.add("open");
   document.body.style.overflow = "hidden";
 }
@@ -725,6 +846,7 @@ function closeAppModal() {
 }
 
 function openVideo() {
+  renderSuggestions(videoSuggestGrid, "demo-video");
   videoModal.classList.add("open");
   document.body.style.overflow = "hidden";
   modalVideo.play().catch(() => {});
@@ -836,6 +958,21 @@ document.addEventListener("keydown", e => {
 });
 
 render();
+
+const initialOpenId = new URLSearchParams(window.location.search).get("open");
+if (initialOpenId) {
+  const targetItem = ITEMS.find(item => item.id === initialOpenId && !item.isPwa);
+  if (targetItem) {
+    if (targetItem.isVideo) {
+      openVideo();
+    } else {
+      openAppModal(targetItem);
+    }
+    if (window.history && window.history.replaceState) {
+      window.history.replaceState({}, "", window.location.pathname);
+    }
+  }
+}
 </script>
 </body>
 </html>

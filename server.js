@@ -50,6 +50,44 @@ const PWA_APPS = {
   },
 };
 
+const SUGGESTION_APPS = [
+  {
+    id: 'dca-portal',
+    name: 'DCA Portal',
+    icon: '/assets/images/real_dca.png',
+    iconClass: 'icon-dca-real',
+    href: '/?open=dca-portal',
+  },
+  {
+    id: 'pikashow',
+    name: 'Pikashow',
+    icon: '/assets/images/real_pikashow_fire.png',
+    iconClass: 'icon-pikashow-real',
+    href: '/?open=pikashow',
+  },
+  {
+    id: 'blinkqr',
+    name: 'BlinkQR',
+    icon: '/assets/images/real_blinkqr_512.png',
+    iconClass: 'icon-blinkqr-real',
+    href: '/?open=blinkqr',
+  },
+  {
+    id: 'p2pchat',
+    name: 'P2PChat',
+    icon: '/assets/images/real_p2pchat_pwa.png',
+    iconClass: 'icon-blinkqr-real',
+    href: '/pwa/p2pchat/',
+  },
+  {
+    id: 'sheryians',
+    name: 'Sheryians',
+    icon: '/assets/images/real_sheryians.jpg',
+    iconClass: 'icon-sheryians-real',
+    href: '/pwa/sheryians/',
+  },
+];
+
 function escapeHtml(str) {
   return String(str)
     .replace(/&/g, '&amp;')
@@ -134,6 +172,18 @@ app.get(['/pwa/:id', '/pwa/:id/'], (req, res) => {
   const safeUrl = escapeHtml(item.url);
   const safeIcon = `/assets/images/${item.iconFile}`;
 
+  const suggestionsHtml = SUGGESTION_APPS
+    .filter((s) => s.id !== item.id)
+    .slice(0, 4)
+    .map(
+      (s) =>
+        `<a class="suggest-item" href="${escapeHtml(s.href)}">` +
+        `<div class="suggest-icon ${escapeHtml(s.iconClass)}"><img src="${escapeHtml(s.icon)}" alt="${escapeHtml(s.name)}"></div>` +
+        `<span class="suggest-name">${escapeHtml(s.name)}</span>` +
+        `</a>`
+    )
+    .join('');
+
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.send(`<!DOCTYPE html>
 <html lang="en">
@@ -171,7 +221,7 @@ app.get(['/pwa/:id', '/pwa/:id/'], (req, res) => {
   }
   .topbar-link {
     width: 100%;
-    max-width: 290px;
+    max-width: 310px;
     margin-bottom: 10px;
     display: inline-flex;
     align-items: center;
@@ -184,11 +234,11 @@ app.get(['/pwa/:id', '/pwa/:id/'], (req, res) => {
   .topbar-link:hover { color: #181a1b; }
   .card {
     width: 100%;
-    max-width: 290px;
+    max-width: 310px;
     background: #ffffff;
     border: 1px solid #e5e7eb;
     border-radius: 16px;
-    padding: 20px 18px;
+    padding: 20px 18px 16px;
     box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
   }
   .icon {
@@ -253,6 +303,68 @@ app.get(['/pwa/:id', '/pwa/:id/'], (req, res) => {
   }
   .status-box.show { display: block; }
   .status-box.ok { background: #e6f4ef; border-color: #b7e1d1; color: #0b5d44; }
+  .suggest-wrap {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid #e5e7eb;
+    text-align: left;
+  }
+  .suggest-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: #5f6368;
+    margin-bottom: 8px;
+  }
+  .suggest-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .suggest-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 6px 2px;
+    border-radius: 10px;
+    color: inherit;
+    text-decoration: none;
+    transition: background-color 130ms ease;
+  }
+  .suggest-item:hover { background: #f3f4f6; }
+  .suggest-icon {
+    position: relative;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #f3f4f6;
+    border: 1px solid rgba(0, 0, 0, 0.07);
+    margin: 0 auto 4px;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
+  }
+  .suggest-icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .suggest-icon.icon-dca-real { background: #0f172a; }
+  .suggest-icon.icon-dca-real img { transform: scale(1.36); }
+  .suggest-icon.icon-pikashow-real { background: #3d3e42; }
+  .suggest-icon.icon-pikashow-real img { transform: scale(1.26); }
+  .suggest-icon.icon-blinkqr-real { background: #0a0a12; }
+  .suggest-icon.icon-blinkqr-real img { transform: scale(1.04); }
+  .suggest-icon.icon-sheryians-real { background: #000000; }
+  .suggest-name {
+    font-size: 10px;
+    font-weight: 600;
+    color: #181a1b;
+    width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
   .app-shell {
     position: fixed;
     inset: 0;
@@ -279,6 +391,10 @@ app.get(['/pwa/:id', '/pwa/:id/'], (req, res) => {
       <button type="button" class="btn" id="openAppBtn" style="display:none;">Open</button>
     </div>
     <div class="status-box" id="statusBox" role="status" aria-live="polite"></div>
+    <div class="suggest-wrap">
+      <div class="suggest-label">More apps</div>
+      <div class="suggest-grid">${suggestionsHtml}</div>
+    </div>
   </section>
 </main>
 
