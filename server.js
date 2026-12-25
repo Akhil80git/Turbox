@@ -120,7 +120,8 @@ app.get('/pwa/:id/manifest.webmanifest', (req, res) => {
   });
 });
 
-// Standalone installable PWA launcher page hosted right on TurboHub
+// Standalone installable PWA installer & launcher hosted right on TurboHub
+// Does NOT open the external website during install — only loads full-screen once installed (standalone mode) or explicitly launched.
 app.get(['/pwa/:id', '/pwa/:id/'], (req, res) => {
   const item = PWA_APPS[req.params.id];
   if (!item) {
@@ -143,125 +144,200 @@ app.get(['/pwa/:id', '/pwa/:id/'], (req, res) => {
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="${safeShort}">
 <meta name="description" content="${safeDesc}">
-<title>${safeName} — TurboHub App</title>
+<title>${safeName} — Install App</title>
 <link rel="icon" type="${escapeHtml(item.iconMime)}" href="${safeIcon}">
 <link rel="apple-touch-icon" href="${safeIcon}">
 <link rel="manifest" href="/pwa/${item.id}/manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { height: 100%; font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; overflow: hidden; }
-  .shell { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
-  .bar {
-    height: 52px; flex-shrink: 0; background: #ffffff; color: #181a1b;
-    border-bottom: 1px solid #e5e7eb; padding: 0 14px;
-    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  html, body {
+    height: 100%;
+    font-family: "DM Sans", system-ui, -apple-system, sans-serif;
+    background: #f8f9fa;
+    color: #181a1b;
+    -webkit-font-smoothing: antialiased;
   }
-  .left { display: flex; align-items: center; gap: 10px; min-width: 0; }
-  .app-icon { width: 30px; height: 30px; border-radius: 7px; object-fit: cover; background: ${escapeHtml(item.bgColor)}; flex-shrink: 0; }
-  .title { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .installer-view {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+  }
+  .topbar-link {
+    width: 100%;
+    max-width: 460px;
+    margin-bottom: 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #5f6368;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .topbar-link:hover { color: #181a1b; }
+  .card {
+    width: 100%;
+    max-width: 460px;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 22px;
+    padding: 32px 28px;
+    box-shadow: 0 12px 34px rgba(15, 23, 42, 0.07);
+  }
+  .head {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 20px;
+  }
+  .icon {
+    width: 88px;
+    height: 88px;
+    border-radius: 20px;
+    object-fit: cover;
+    background: ${escapeHtml(item.bgColor)};
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    flex-shrink: 0;
+  }
+  .title {
+    font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+    color: #181a1b;
+  }
+  .meta {
+    font-size: 13px;
+    color: #5f6368;
+    margin-top: 6px;
+  }
+  .desc {
+    font-size: 14.5px;
+    color: #4a4f55;
+    line-height: 1.65;
+    margin-bottom: 24px;
+  }
+  .btn-row {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
   .btn {
-    display: inline-flex; align-items: center; justify-content: center;
-    height: 34px; padding: 0 12px; border-radius: 7px; font-size: 12.5px; font-weight: 600;
-    border: 1px solid #e5e7eb; background: #f8f9fa; color: #181a1b;
-    text-decoration: none; cursor: pointer; white-space: nowrap;
+    width: 100%;
+    min-height: 46px;
+    padding: 12px 18px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    border: 1px solid #e5e7eb;
+    background: #f8f9fa;
+    color: #181a1b;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-decoration: none;
+    transition: background-color 150ms ease, transform 120ms ease;
   }
   .btn:hover { background: #eef1f4; }
-  .btn-primary { background: #01875f; border-color: #01875f; color: #ffffff; }
+  .btn:active { transform: scale(0.99); }
+  .btn-primary {
+    background: #01875f;
+    border-color: #01875f;
+    color: #ffffff;
+  }
   .btn-primary:hover { background: #01704f; }
-  iframe { flex: 1; width: 100%; border: 0; background: #ffffff; }
-  @media (display-mode: standalone) { .bar { display: none; } }
-  .install-sheet {
-    position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
-    width: min(440px, calc(100vw - 24px));
-    background: #ffffff; color: #181a1b;
-    border: 1px solid #e5e7eb; border-radius: 16px;
-    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.24);
-    padding: 16px; z-index: 25;
-    display: none; align-items: center; gap: 14px;
+  .btn-primary:disabled { background: #6b7280; border-color: #6b7280; cursor: default; }
+  .status-box {
+    margin-top: 16px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: #f8f9fa;
+    border: 1px solid #e5e7eb;
+    font-size: 13px;
+    color: #4a4f55;
+    line-height: 1.5;
+    display: none;
   }
-  .install-sheet.show { display: flex; }
-  .sheet-icon { width: 52px; height: 52px; border-radius: 12px; object-fit: cover; background: ${escapeHtml(item.bgColor)}; flex-shrink: 0; }
-  .sheet-copy { flex: 1; min-width: 0; }
-  .sheet-copy strong { display: block; font-size: 15px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .sheet-copy span { display: block; font-size: 12.5px; color: #5f6368; margin-top: 2px; }
-  .sheet-close {
-    width: 28px; height: 28px; border: none; border-radius: 999px;
-    background: #f1f3f4; color: #4a4f55; cursor: pointer; font-size: 16px; flex-shrink: 0;
+  .status-box.show { display: block; }
+  .status-box.ok { background: #e6f4ef; border-color: #b7e1d1; color: #0b5d44; }
+  .app-shell {
+    position: fixed;
+    inset: 0;
+    background: ${escapeHtml(item.bgColor)};
+    display: none;
+    flex-direction: column;
   }
-  @media (display-mode: standalone) { .bar, .install-sheet { display: none !important; } }
-  .hint {
-    position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
-    background: rgba(17, 24, 39, 0.94); color: #f8fafc; font-size: 12.5px;
-    padding: 11px 16px; border-radius: 10px; box-shadow: 0 12px 30px rgba(0,0,0,0.3);
-    display: none; max-width: calc(100vw - 32px); text-align: center; z-index: 30;
-    line-height: 1.45;
+  .app-shell.active { display: flex; }
+  .app-shell iframe { flex: 1; width: 100%; border: 0; background: #ffffff; }
+  @media (display-mode: standalone) {
+    .installer-view { display: none !important; }
+    .app-shell { display: flex !important; }
   }
 </style>
 </head>
 <body>
-<div class="shell">
-  <header class="bar">
-    <div class="left">
-      <a href="/" class="btn" aria-label="Back to TurboHub">← Hub</a>
-      <img src="${safeIcon}" alt="${safeName}" class="app-icon">
-      <span class="title">${safeName}</span>
+<main class="installer-view" id="installerView">
+  <a href="/" class="topbar-link">← Back to TurboHub</a>
+  <section class="card">
+    <div class="head">
+      <img src="${safeIcon}" alt="${safeName} icon" class="icon">
+      <div>
+        <h1 class="title">${safeName}</h1>
+        <p class="meta">PWA · Standalone App · Ready to Install</p>
+      </div>
     </div>
-    <div class="actions">
+    <p class="desc">${safeDesc}</p>
+    <div class="btn-row">
       <button type="button" class="btn btn-primary" id="installBtn">Install App</button>
+      <button type="button" class="btn" id="openAppBtn" style="display:none;">Open Installed App</button>
     </div>
-  </header>
-  <iframe
-    src="${safeUrl}"
-    title="${safeName}"
-    allow="camera; microphone; clipboard-read; clipboard-write; fullscreen; display-capture; geolocation"
-  ></iframe>
-</div>
+    <div class="status-box" id="statusBox" role="status" aria-live="polite"></div>
+  </section>
+</main>
 
-<div class="install-sheet" id="installSheet" role="region" aria-label="Install ${safeName}">
-  <img src="${safeIcon}" alt="${safeName}" class="sheet-icon">
-  <div class="sheet-copy">
-    <strong>${safeName}</strong>
-    <span id="sheetStatus">Ready to install directly — no ZIP or extract.</span>
-  </div>
-  <button type="button" class="btn btn-primary" id="sheetInstallBtn">Install</button>
-  <button type="button" class="sheet-close" id="sheetCloseBtn" aria-label="Dismiss">×</button>
-</div>
+<div class="app-shell" id="appShell"></div>
 
-<div class="hint" id="hintBox" role="status"></div>
 <script>
+  const APP_URL = ${JSON.stringify(item.url)};
+  const APP_NAME = ${JSON.stringify(item.name)};
+  const APP_SHORT = ${JSON.stringify(item.shortName)};
+
   let deferredPrompt = null;
   const installBtn = document.getElementById('installBtn');
-  const installSheet = document.getElementById('installSheet');
-  const sheetInstallBtn = document.getElementById('sheetInstallBtn');
-  const sheetCloseBtn = document.getElementById('sheetCloseBtn');
-  const sheetStatus = document.getElementById('sheetStatus');
-  const hintBox = document.getElementById('hintBox');
-  const wantsInstall = new URLSearchParams(window.location.search).get('install') === '1';
+  const openAppBtn = document.getElementById('openAppBtn');
+  const statusBox = document.getElementById('statusBox');
+  const installerView = document.getElementById('installerView');
+  const appShell = document.getElementById('appShell');
 
-  function showHint(msg) {
-    hintBox.textContent = msg;
-    hintBox.style.display = 'block';
-    clearTimeout(showHint._t);
-    showHint._t = setTimeout(() => { hintBox.style.display = 'none'; }, 6000);
+  function mountAppIframe() {
+    if (appShell.querySelector('iframe')) return;
+    const frame = document.createElement('iframe');
+    frame.src = APP_URL;
+    frame.title = APP_NAME;
+    frame.setAttribute('allow', 'camera; microphone; clipboard-read; clipboard-write; fullscreen; display-capture; geolocation');
+    appShell.appendChild(frame);
   }
 
-  function markInstalled() {
-    installBtn.textContent = 'Installed';
-    installBtn.disabled = true;
-    sheetInstallBtn.textContent = 'Installed';
-    sheetInstallBtn.disabled = true;
-    sheetStatus.textContent = 'Added to your device.';
-    setTimeout(() => installSheet.classList.remove('show'), 2200);
+  function showStatus(msg, ok = false) {
+    statusBox.textContent = msg;
+    statusBox.className = 'status-box show' + (ok ? ' ok' : '');
   }
 
-  if (wantsInstall && !window.matchMedia('(display-mode: standalone)').matches) {
-    installSheet.classList.add('show');
+  // Only load the external site when launched as an installed standalone app
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  if (isStandalone) {
+    mountAppIframe();
   }
-
-  sheetCloseBtn.addEventListener('click', () => {
-    installSheet.classList.remove('show');
-  });
 
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('/pwa/sw.js', { scope: '/pwa/' }).catch(() => {});
@@ -270,34 +346,42 @@ app.get(['/pwa/:id', '/pwa/:id/'], (req, res) => {
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     deferredPrompt = e;
-    sheetStatus.textContent = 'Tap Install to add ${safeShort} directly.';
-    if (!window.matchMedia('(display-mode: standalone)').matches) {
-      installSheet.classList.add('show');
-    }
+    installBtn.disabled = false;
+    installBtn.textContent = 'Install ' + APP_SHORT;
+    showStatus('Ready — tap Install to add ' + APP_SHORT + ' directly to your device.', true);
   });
 
   window.addEventListener('appinstalled', () => {
     deferredPrompt = null;
-    markInstalled();
-    showHint('${safeShort} installed on your device.');
+    installBtn.textContent = 'Installed';
+    installBtn.disabled = true;
+    openAppBtn.style.display = 'inline-flex';
+    showStatus(APP_SHORT + ' is now installed on your home screen / apps menu.', true);
   });
 
-  async function triggerInstall() {
+  installBtn.addEventListener('click', async () => {
     if (deferredPrompt) {
       deferredPrompt.prompt();
       const result = await deferredPrompt.userChoice;
       if (result.outcome === 'accepted') {
-        markInstalled();
+        installBtn.textContent = 'Installed';
+        installBtn.disabled = true;
+        openAppBtn.style.display = 'inline-flex';
+        showStatus(APP_SHORT + ' installed — open it anytime from your home screen.', true);
+      } else {
+        showStatus('Install cancelled. Tap Install again whenever you are ready.');
       }
       deferredPrompt = null;
     } else {
-      installSheet.classList.remove('show');
-      showHint('In your browser menu (⋮ or Share), tap "Install app" / "Add to Home screen" to install ${safeShort} directly with no ZIP.');
+      showStatus('In your browser menu (⋮ or Share), tap "Install app" or "Add to Home screen" to install ' + APP_SHORT + ' directly on this device.');
     }
-  }
+  });
 
-  installBtn.addEventListener('click', triggerInstall);
-  sheetInstallBtn.addEventListener('click', triggerInstall);
+  openAppBtn.addEventListener('click', () => {
+    mountAppIframe();
+    installerView.style.display = 'none';
+    appShell.classList.add('active');
+  });
 </script>
 </body>
 </html>`);
