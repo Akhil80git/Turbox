@@ -1319,6 +1319,7 @@ button, input {
 
     <div class="modal-actions">
       <a id="modalDownloadBtn" href="#" class="btn-primary" download target="_blank" rel="noopener noreferrer">Download</a>
+      <a id="modalInstallBtn" href="#" class="btn-secondary" style="display:none;">Install App</a>
       <button type="button" id="modalCopyBtn" class="btn-secondary">Copy Link</button>
     </div>
   </div>
@@ -1434,36 +1435,40 @@ const CATALOG = [
     name: "P2PChat",
     type: "PWA",
     filterKey: "PWA",
-    size: "Live Web App",
-    release: "Installable",
+    size: "Installable",
+    release: "Direct",
     description: "Instant peer-to-peer WebRTC chat and HD calls opened directly by scanning a QR code or username.",
     icon: "/assets/images/real_p2pchat_pwa.png",
     iconClass: "icon-blinkqr-real",
     fallbackText: "PC",
     fallbackColor: "#07070a",
-    isExternal: true,
-    downloadLabel: "Open PWA",
-    guideTitle: "How to install as an app",
-    guideBody: "Open P2PChat in Chrome, Edge, or Safari, then tap Install app (or Add to Home Screen) to launch it standalone from its web manifest.",
-    downloadUrl: "https://p2pchat-lake.vercel.app/"
+    downloadLabel: "Download PWA",
+    secondaryLabel: "Install",
+    installUrl: "/pwa/p2pchat/",
+    copyUrl: "https://p2pchat-lake.vercel.app/",
+    guideTitle: "Install right from TurboHub",
+    guideBody: "Tap Install to open P2PChat's standalone TurboHub installer and add it directly to your home screen, or tap Download PWA to save the full packaged ZIP (manifest, icon, service worker, and launcher).",
+    downloadUrl: "/api/pwa/p2pchat/download"
   },
   {
     id: "sheryians",
     name: "Sheryians Coding School",
-    type: "Web App",
+    type: "PWA",
     filterKey: "PWA",
-    size: "Live Site",
-    release: "Web",
+    size: "Installable",
+    release: "Direct",
     description: "Learn coding with Sheryians Coding School. Explore web development, data science, and job-ready programs in India.",
     icon: "/assets/images/real_sheryians.jpg",
     iconClass: "icon-sheryians-real",
     fallbackText: "SC",
     fallbackColor: "#000000",
-    isExternal: true,
-    downloadLabel: "Open Site",
-    guideTitle: "Quick access on mobile",
-    guideBody: "Open sheryians.com in your browser and choose Add to Home Screen from the browser menu for fast one-tap access.",
-    downloadUrl: "https://sheryians.com/"
+    downloadLabel: "Download PWA",
+    secondaryLabel: "Install",
+    installUrl: "/pwa/sheryians/",
+    copyUrl: "https://sheryians.com/",
+    guideTitle: "Install right from TurboHub",
+    guideBody: "Tap Install to launch the standalone TurboHub installer and add Sheryians directly to your device, or tap Download PWA to save the complete packaged ZIP archive.",
+    downloadUrl: "/api/pwa/sheryians/download"
   }
 ];
 
@@ -1646,8 +1651,10 @@ function renderCatalog() {
     if (!item.isExternal) {
       downloadLink.setAttribute("download", "");
     }
-    downloadLink.setAttribute("target", "_blank");
-    downloadLink.setAttribute("rel", "noopener noreferrer");
+    if (item.downloadUrl.startsWith("http")) {
+      downloadLink.setAttribute("target", "_blank");
+      downloadLink.setAttribute("rel", "noopener noreferrer");
+    }
     downloadLink.appendChild(item.isExternal ? createExternalLinkIcon() : createDownloadIcon());
     const dlText = document.createElement("span");
     dlText.textContent = item.downloadLabel;
@@ -1656,10 +1663,12 @@ function renderCatalog() {
     const secondaryBtn = document.createElement("button");
     secondaryBtn.type = "button";
     secondaryBtn.className = "btn-secondary";
-    secondaryBtn.textContent = item.isVideo ? "Watch" : "Details";
+    secondaryBtn.textContent = item.isVideo ? "Watch" : (item.secondaryLabel || "Details");
     secondaryBtn.addEventListener("click", () => {
       if (item.isVideo) {
         scrollToAndPlayVideo();
+      } else if (item.installUrl) {
+        window.location.href = item.installUrl;
       } else {
         openModal(item);
       }
@@ -1704,6 +1713,20 @@ function openModal(item) {
     modalDownloadBtn.removeAttribute("download");
   } else {
     modalDownloadBtn.setAttribute("download", "");
+  }
+  if (item.downloadUrl.startsWith("http")) {
+    modalDownloadBtn.setAttribute("target", "_blank");
+    modalDownloadBtn.setAttribute("rel", "noopener noreferrer");
+  } else {
+    modalDownloadBtn.removeAttribute("target");
+    modalDownloadBtn.removeAttribute("rel");
+  }
+  const modalInstallBtn = document.getElementById("modalInstallBtn");
+  if (item.installUrl) {
+    modalInstallBtn.href = item.installUrl;
+    modalInstallBtn.style.display = "inline-flex";
+  } else {
+    modalInstallBtn.style.display = "none";
   }
   modalCopyBtn.textContent = "Copy Link";
 
@@ -1805,7 +1828,7 @@ document.addEventListener("keydown", e => {
 modalCopyBtn.addEventListener("click", async () => {
   if (!activeModalItem) return;
   try {
-    await navigator.clipboard.writeText(activeModalItem.downloadUrl);
+    await navigator.clipboard.writeText(activeModalItem.copyUrl || activeModalItem.downloadUrl);
     modalCopyBtn.textContent = "Link Copied";
     setTimeout(() => {
       modalCopyBtn.textContent = "Copy Link";
